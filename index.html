@@ -376,6 +376,7 @@
   .gz-deck{
     display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px;
   }
+  .gz-sex-row .btn{width:auto;min-width:66px;padding:7px 22px}
   .gz-card{
     position:relative;aspect-ratio:3/4;cursor:pointer;border:0;padding:0;background:none;
     perspective:700px;animation:gzDeal .5s cubic-bezier(.2,.8,.3,1) backwards;
@@ -709,7 +710,7 @@
         </div>
         <p class="hint" id="gLHint" style="margin-top:6px"></p>
       </div>
-      <div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px">
+      <div class="row gz-sex-row" style="justify-content:flex-start;align-items:center;margin-top:6px">
         <span class="qm-lbl">性别</span>
         <button class="btn sm" id="gzSexM" type="button">男</button>
         <button class="btn ghost sm" id="gzSexF" type="button">女</button>
