@@ -672,26 +672,9 @@
   <!-- ============ 干支 · 第三步：解卦 ============ -->
   <section id="gstep3" class="hidden">
     <div class="card">
-      <h2>干支卦</h2>
+      <h2>抽得干支</h2>
       <div class="qm-meta" id="gzMeta"></div>
-      <div class="row" style="align-items:center;justify-content:center;gap:16px;margin-top:14px">
-        <div style="text-align:center">
-          <div id="gzSvg"></div>
-          <div class="hint" style="margin:6px 0 0" id="gzName"></div>
-        </div>
-        <div id="gzArrow" class="hint" style="font-size:20px">→</div>
-        <div style="text-align:center">
-          <div id="gzSvgChanged"></div>
-          <div class="hint" style="margin:6px 0 0" id="gzChangedName"></div>
-        </div>
-      </div>
-      <div class="row" style="gap:8px;margin-top:14px" id="gzTags"></div>
-    </div>
-    <div class="card">
-      <h2>卦辞</h2>
-      <p class="hint" id="gzCiFrom"></p>
-      <p id="gzCiText" style="line-height:1.9"></p>
-      <p class="hint" id="gzCiChanged"></p>
+      <div class="row" style="gap:8px;margin-top:14px;justify-content:center" id="gzTags"></div>
     </div>
     <div class="card">
       <h2>小易解卦</h2>
@@ -699,7 +682,7 @@
       <div id="gzAiBox" class="ai-box"></div>
       <div class="row">
         <button class="btn ghost sm" id="gzAgain">重新解读</button>
-        <button class="btn ghost sm" id="gzNew">再起一卦</button>
+        <button class="btn ghost sm" id="gzNew">再抽一次</button>
       </div>
     </div>
   </section>
@@ -1341,7 +1324,7 @@ function vipStatusText(){
 /* ================= 历史记录（会员） ================= */
 const HIS_KEY = 'qigua_history_v1';
 const HIS_MAX = 50;
-const HIS_TYPE = { yijing:'易经', tarot:'塔罗', qimen:'奇门' };
+const HIS_TYPE = { yijing:'易经', tarot:'塔罗', qimen:'奇门', ganzhi:'干支' };
 let hisExpanded = false;
 
 function getHistory(){
@@ -2727,8 +2710,12 @@ function goQmStep(n){
 }
 
 /* ================= 干支起卦法 ================= */
-/* 规则：出生时间定命数；命数 × 求测时刻种子抽取六十甲子；甲子序定上卦，命数定下卦，两者合定动爻 */
+/* 规则：出生时间定命数；以「求测时刻 + 出生信息 + 问题」为种子，从六十甲子中抽取一组干支 */
 const GZ_CHIPS = ['这次换工作该不该去','这段感情还有没有结果','这笔钱什么时候能回来','今年适不适合创业','这次考试能过吗','该不该搬到另一个城市'];
+const GZ_NAYIN = ['海中金','炉中火','大林木','路旁土','剑锋金','山头火','涧下水','城墙土','白蜡金','杨柳木','泉中水','屋上土','霹雳火','松柏木','长流水','砂中金','山下火','平地木','壁上土','金箔金','覆灯火','天河水','大驿土','钗钏金','桑柘木','大溪水','沙中土','天上火','石榴木','大海水'];
+const GZ_NAYIN_WX = ['金','火','木','土','金','火','水','土','金','木','水','土','火','木','水','金','火','木','土','金','火','水','土','金','木','水','土','火','木','水'];
+const GZ_GAN_WX = {甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+const GZ_ZHI_WX = {子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
 const gzState = { q:'', birth:null, time:null, salt:0 };
 let gzLast = null, gzAborter = null;
 
@@ -2748,48 +2735,28 @@ function gzBuild(birth, reqTime, q, salt){
   const ming = birth.getFullYear() + (birth.getMonth() + 1) + birth.getDate() + (hz + 1);
   const key = `${qmFmt(reqTime)}|${birth.getFullYear()}-${birth.getMonth() + 1}-${birth.getDate()}-${hz}|${q}|${salt}`;
   const jz = 1 + Math.floor(gzRand(gzHash(key)) * 60);            // 六十甲子 1~60
-  const upN = ((jz - 1) % 8) + 1;
-  const lowN = ((ming - 1) % 8 + 8) % 8 + 1;
-  const dong = ((jz + ming) % 6) + 1;
-  const upName = trigramByNum(upN), lowName = trigramByNum(lowN);
-  const gzText = QM_GAN[(jz - 1) % 10] + QM_ZHI[(jz - 1) % 12];
-  const extra = `求测时间：${qmFmt(reqTime)}\n出生：${qmFmt(birth)}（${QM_ZHI[hz]}时）\n` +
-    `命数：${birth.getFullYear()} + ${birth.getMonth() + 1} + ${birth.getDate()} + ${hz + 1} = ${ming}\n` +
-    `抽取干支：${gzText}（六十甲子第 ${jz} 位）\n` +
-    `上卦：${jz} ÷ 8 余 ${upN} → ${upName}\n` +
-    `下卦：${ming} ÷ 8 余 ${lowN} → ${lowName}\n` +
-    `动爻：(${jz} + ${ming}) ÷ 6 余 ${((jz + ming) % 6)} → 第 ${dong} 爻`;
-  const r = buildGua(lowName, upName, dong, 'ganzhi', extra);
-  r.jz = jz; r.gzText = gzText; r.ming = ming; r.reqTime = reqTime; r.birth = birth; r.hz = hz;
-  return r;
+  const gan = QM_GAN[(jz - 1) % 10], zhi = QM_ZHI[(jz - 1) % 12];
+  const gzText = gan + zhi;
+  const nayinIdx = Math.floor((jz - 1) / 2);
+  const nayin = GZ_NAYIN[nayinIdx] + GZ_NAYIN_WX[nayinIdx];
+  const ganWx = GZ_GAN_WX[gan], zhiWx = GZ_ZHI_WX[zhi];
+  return {
+    jz, gzText, gan, zhi, ganWx, zhiWx, nayin, ming,
+    reqTime, birth, hz
+  };
 }
 function gzRender(r){
   gzLast = r;
-  $('#gzMeta').innerHTML = `<b>${r.gzText}</b> · 六十甲子第 ${r.jz} 位<br>` +
+  $('#gzMeta').innerHTML =
+    `<b style="font-size:42px;letter-spacing:6px;display:block;margin:6px 0">${r.gzText}</b>` +
+    `六十甲子第 ${r.jz} 位 · ${r.nayin}<br>` +
+    `天干 ${r.gan}（${r.ganWx}）　地支 ${r.zhi}（${r.zhiWx}）<br>` +
     `出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）　求测 ${qmFmt(r.reqTime)}`;
-  $('#gzSvg').innerHTML = guaSvg(r.lines, r.dongs);
-  $('#gzName').textContent = r.name;
-  if (r.changed){
-    $('#gzSvgChanged').innerHTML = guaSvg(r.changed.lines, []);
-    $('#gzArrow').style.display = '';
-    $('#gzChangedName').textContent = r.changed.name;
-  } else {
-    $('#gzSvgChanged').innerHTML = '';
-    $('#gzArrow').style.display = 'none';
-    $('#gzChangedName').textContent = '';
-  }
-  const tags = ['<span class="tag">干支起卦</span>', `<span class="tag">动爻 ${r.dongs.join('、')}</span>`];
-  if (r.changed) tags.push(`<span class="tag b">变卦 ${r.changed.name}</span>`);
-  $('#gzTags').innerHTML = tags.join('');
-  $('#gzCiFrom').textContent = `《周易》· ${r.name}`;
-  $('#gzCiText').textContent = r.ci || '';
-  const cc = $('#gzCiChanged');
-  if (r.changed && r.changedCi){
-    cc.style.display = '';
-    cc.textContent = `变卦 ${r.changed.name}：${r.changedCi}`;
-  } else {
-    cc.style.display = 'none';
-  }
+  $('#gzTags').innerHTML = [
+    '<span class="tag">干支起卦</span>',
+    `<span class="tag">纳音 ${r.nayin}</span>`,
+    `<span class="tag b">命数 ${r.ming}</span>`
+  ].join('');
 }
 function goGzStep(n){
   [1,2,3].forEach(i => {
@@ -2801,27 +2768,25 @@ function goGzStep(n){
 }
 function buildGzPrompt(){
   const r = gzLast;
-  return `你是一位精通《易经》与传统干支的老先生，说人话、讲实事，不故弄玄虚。
+  return `你是一位精通传统干支纳音的老先生，说人话、讲实事，不故弄玄虚。
 
 【问事】
 ${gzState.q}
 
-【求测者】出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）
+【求测者】出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时），命数 ${r.ming}
 【求测时间】${qmFmt(r.reqTime)}
 【抽取干支】${r.gzText}（六十甲子第 ${r.jz} 位）
-【成卦】上卦 ${T[r.upper].e}、下卦 ${T[r.lower].e}，第 ${r.dongs[0]} 爻动 → ${r.name}${r.changed ? '，变卦 ' + r.changed.name : ''}
-
-【卦辞】《${r.name}》：${r.ci || '—'}${r.changed && r.changedCi ? `\n【变卦】《${r.changed.name}》：${r.changedCi}` : ''}
-【体用】${r.tiYong || '—'}
+【纳音】${r.nayin}
+【天干地支五行】天干 ${r.gan}（${r.ganWx}），地支 ${r.zhi}（${r.zhiWx}）
 
 【解读要求】
 1. 先用两三句话说结论：这事能不能成，大致什么时候有动静。
-2. 结合抽得的干支与出生时辰，讲这件事的机缘和阻力，讲倾向与条件，不做铁口直断。
-3. 讲清本卦到变卦的变化线索：现在是什么局面，接下来会往哪里走。
+2. 结合这组干支的纳音和五行（金木水火土的相生相克），讲这件事的机缘和阻力，讲倾向与条件，不做铁口直断。
+3. 把干支和出生时辰连起来看：求测者当下处于什么状态，这件事对他是助力还是消耗。
 4. 给 3 条可操作建议，尽量落到具体动作和时机上。
 5. 最后提醒一个最容易被忽略的风险。
 
-写法：像老友当面聊天，禁止堆术语不解释，禁止说“作为AI”，全文 600-900 字，短标题分段，结论放最前面。`;
+写法：像老友当面聊天，干支纳音术语要先简单解释再用，禁止堆术语不解释，禁止说“作为AI”，全文 600-900 字，短标题分段，结论放最前面。`;
 }
 async function callGzAI(){
   const cfg = getCfg();
@@ -3161,7 +3126,7 @@ function init(){
     gzState.time = d;
     const r = gzBuild(birth, d, gzState.q, gzState.salt);
     gzRender(r);
-    addHistory('ganzhi', gzState.q, r.gzText + ' · ' + r.name);
+    addHistory('ganzhi', gzState.q, r.gzText + ' · ' + r.nayin);
     goGzStep(3);
     callGzAI();
   };
