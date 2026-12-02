@@ -720,17 +720,7 @@
         <button class="btn sm" id="gzSexM" type="button">男</button>
         <button class="btn ghost sm" id="gzSexF" type="button">女</button>
       </div>
-      <p class="hint" id="gBirthTst" style="margin-top:8px"></p>
-    </div>
-    <div class="card">
-      <h2>求测时间</h2>
-      <p class="hint">默认此刻。同一个人同一时刻，只会得到一个结果。</p>
-      <div class="qm-time" id="gNow"></div>
-      <div class="row" style="justify-content:flex-start">
-        <label class="qm-lbl" for="gTime">自定义时间</label>
-        <input type="datetime-local" id="gTime" />
-      </div>
-      <div class="row" style="justify-content:flex-start;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px">
+      <div class="row" style="justify-content:flex-start;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
         <span class="qm-lbl">出生地</span>
         <select id="gzProv" class="gz-sel"></select>
         <select id="gzCity" class="gz-sel"></select>
@@ -740,6 +730,16 @@
         <label class="qm-lbl"><input type="checkbox" id="gzTst" checked /> 真太阳时</label>
         <input type="number" id="gzLon" value="120" step="0.1" min="73" max="135" />
         <span class="hint" id="gzLonHint" style="margin:0">经度（选县后自动填，可微调）</span>
+      </div>
+      <p class="hint" id="gBirthTst" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>求测时间</h2>
+      <p class="hint">默认此刻。同一个人同一时刻，只会得到一个结果。</p>
+      <div class="qm-time" id="gNow"></div>
+      <div class="row" style="justify-content:flex-start">
+        <label class="qm-lbl" for="gTime">自定义时间</label>
+        <input type="datetime-local" id="gTime" />
       </div>
       <p class="hint" id="gErr" style="color:#c9605a"></p>
     </div>
