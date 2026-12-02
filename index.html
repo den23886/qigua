@@ -725,9 +725,9 @@
         <input type="datetime-local" id="gTime" />
       </div>
       <div class="row" style="justify-content:flex-start;align-items:center;margin-top:12px;flex-wrap:wrap">
-        <label class="qm-lbl"><input type="checkbox" id="gzTst" /> 真太阳时</label>
+        <label class="qm-lbl"><input type="checkbox" id="gzTst" checked /> 真太阳时</label>
         <input type="number" id="gzLon" value="120" step="0.1" min="73" max="135" />
-        <span class="hint" style="margin:0">求测地经度，如北京 116.4 / 成都 104.1</span>
+        <span class="hint" style="margin:0">出生/求测地经度，如北京 116.4 / 成都 104.1</span>
       </div>
       <p class="hint" id="gErr" style="color:#c9605a"></p>
     </div>
@@ -2904,6 +2904,7 @@ function gzRender(r){
   $('#gzMeta').innerHTML =
     `<b style="font-size:42px;letter-spacing:6px;display:block;margin:6px 0">${r.gzText}</b>` +
     `六十甲子第 ${r.jz} 位 · ${r.nayin}（${r.nayinWx}）<br>` +
+    `性别 ${r.gender}　命数 ${r.ming}<br>` +
     `天干 ${r.gan}（${r.ganWx}）　地支 ${r.zhi}（${r.zhiWx}）<br>` +
     `出生 ${qmFmt(r.birth)}${tstTag}（${QM_ZHI[r.hz]}时）<span class="hint" style="display:block">四柱 ${r.birthSizhu.text}</span>` +
     `求测 ${qmFmt(r.reqTime)}${tstTag}<span class="hint" style="display:block">四柱 ${r.reqSizhu.text}</span>`;
