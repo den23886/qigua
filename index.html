@@ -2733,6 +2733,16 @@ const GZ_ZHI_WX = {子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',�
 
 /* ---- 四柱：公历时间 → 年月日时干支（立春换年、节气换月、23点换日） ---- */
 const GZ_JIE_MZ = {1:4,3:5,5:6,7:7,9:8,11:9,13:10,15:11,17:0,19:1,21:2,23:3}; // 节在 QM_TERM_BY_DEG 的索引 → 月支序(子0)
+/* 求某年立春（太阳黄经315°）的精确时刻；1-3月黄经从~280单调增到~340不跨0，可直接比较 */
+function gzLichun(year){
+  let lo = new Date(year, 0, 1).getTime();
+  let hi = new Date(year, 2, 1).getTime();
+  for (let i = 0; i < 50; i++){
+    const mid = (lo + hi) / 2;
+    if (qmSunLon(qmJD(new Date(mid))) >= 315) hi = mid; else lo = mid;
+  }
+  return new Date((lo + hi) / 2);
+}
 function sizhu(date){
   const h = date.getHours();
   const dayDate = h >= 23 ? new Date(date.getTime() + 86400000) : date;
@@ -2742,9 +2752,8 @@ function sizhu(date){
   const dz = ((6 + off) % 12 + 12) % 12;
   const hz = Math.floor(((h + 1) % 24) / 2);
   const hg = (dg * 2 + hz) % 10;
-  // 年柱：立春(黄经315°)为界
-  const L = qmSunLon(qmJD(date));
-  const gzYear = (L >= 315) ? date.getFullYear() : date.getFullYear() - 1;
+  // 年柱：以本年立春时刻为界（太阳黄经循环，必须比时刻而非比黄经数值大小）
+  const gzYear = (date.getTime() >= gzLichun(date.getFullYear()).getTime()) ? date.getFullYear() : date.getFullYear() - 1;
   const yg = ((gzYear - 4) % 10 + 10) % 10;
   const yz = ((gzYear - 4) % 12 + 12) % 12;
   // 月柱：当前节气段往前找最近的节
