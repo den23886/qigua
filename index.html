@@ -2738,10 +2738,11 @@ function gzBuild(birth, reqTime, q, salt){
   const gan = QM_GAN[(jz - 1) % 10], zhi = QM_ZHI[(jz - 1) % 12];
   const gzText = gan + zhi;
   const nayinIdx = Math.floor((jz - 1) / 2);
-  const nayin = GZ_NAYIN[nayinIdx] + GZ_NAYIN_WX[nayinIdx];
+  const nayin = GZ_NAYIN[nayinIdx];
+  const nayinWx = GZ_NAYIN_WX[nayinIdx];
   const ganWx = GZ_GAN_WX[gan], zhiWx = GZ_ZHI_WX[zhi];
   return {
-    jz, gzText, gan, zhi, ganWx, zhiWx, nayin, ming,
+    jz, gzText, gan, zhi, ganWx, zhiWx, nayin, nayinWx, ming,
     reqTime, birth, hz
   };
 }
@@ -2754,7 +2755,7 @@ function gzRender(r){
     `出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）　求测 ${qmFmt(r.reqTime)}`;
   $('#gzTags').innerHTML = [
     '<span class="tag">干支起卦</span>',
-    `<span class="tag">纳音 ${r.nayin}</span>`,
+    `<span class="tag">纳音 ${r.nayin}（${r.nayinWx}）</span>`,
     `<span class="tag b">命数 ${r.ming}</span>`
   ].join('');
 }
@@ -2776,7 +2777,7 @@ ${gzState.q}
 【求测者】出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时），命数 ${r.ming}
 【求测时间】${qmFmt(r.reqTime)}
 【抽取干支】${r.gzText}（六十甲子第 ${r.jz} 位）
-【纳音】${r.nayin}
+【纳音】${r.nayin}（${r.nayinWx}）
 【天干地支五行】天干 ${r.gan}（${r.ganWx}），地支 ${r.zhi}（${r.zhiWx}）
 
 【解读要求】
