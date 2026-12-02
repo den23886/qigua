@@ -367,6 +367,49 @@
   .qm-cell .tg{color:#e0c98a;letter-spacing:.06em}
   .qm-cell .dg{color:#7f8a9a;letter-spacing:.06em}
   .qm-cell.center{background:rgba(217,178,106,.05);border-color:rgba(217,178,106,.3);justify-content:center}
+  /* ---------- 干支牌阵 ---------- */
+  #gzLon{
+    width:86px;background:#12161e;border:1px solid var(--line);color:#d8dce4;
+    border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;
+  }
+  #gzTst{vertical-align:-2px;margin-right:4px;accent-color:#c9a66b}
+  .gz-deck{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px;
+  }
+  .gz-card{
+    position:relative;aspect-ratio:3/4;cursor:pointer;border:0;padding:0;background:none;
+    perspective:700px;animation:gzDeal .5s cubic-bezier(.2,.8,.3,1) backwards;
+  }
+  .gz-card-inner{
+    position:absolute;inset:0;transform-style:preserve-3d;
+    transition:transform .72s cubic-bezier(.25,.85,.3,1);
+  }
+  .gz-card.flipped{z-index:3}
+  .gz-card.flipped .gz-card-inner{transform:rotateY(180deg)}
+  .gz-face{
+    position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid rgba(217,178,106,.28);
+  }
+  .gz-back{
+    background:
+      repeating-linear-gradient(45deg,rgba(217,178,106,.06) 0 3px,transparent 3px 7px),
+      linear-gradient(160deg,#1c2231,#121826);
+    color:rgba(217,178,106,.5);font-size:14px;font-family:"Songti SC",serif;
+    transition:box-shadow .25s;
+  }
+  .gz-card:not(.flipped):hover .gz-back{box-shadow:0 0 12px rgba(217,178,106,.35);border-color:rgba(217,178,106,.55)}
+  .gz-front{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg,#332a19,#1a1710);
+    border-color:rgba(217,178,106,.62);
+    box-shadow:0 0 16px rgba(217,178,106,.35);
+  }
+  .gz-front b{font-size:17px;line-height:1.1;color:var(--gold-2);letter-spacing:1px;font-family:"Songti SC",serif;font-weight:600}
+  .gz-front span{font-size:8px;color:var(--dim);margin-top:3px;transform:scale(.92)}
+  .gz-card.dim{opacity:.16;transition:opacity .5s}
+  .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
+  @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -666,6 +709,11 @@
         </div>
         <p class="hint" id="gLHint" style="margin-top:6px"></p>
       </div>
+      <div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px">
+        <span class="qm-lbl">性别</span>
+        <button class="btn sm" id="gzSexM" type="button">男</button>
+        <button class="btn ghost sm" id="gzSexF" type="button">女</button>
+      </div>
     </div>
     <div class="card">
       <h2>求测时间</h2>
@@ -675,11 +723,25 @@
         <label class="qm-lbl" for="gTime">自定义时间</label>
         <input type="datetime-local" id="gTime" />
       </div>
+      <div class="row" style="justify-content:flex-start;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <label class="qm-lbl"><input type="checkbox" id="gzTst" /> 真太阳时</label>
+        <input type="number" id="gzLon" value="120" step="0.1" min="73" max="135" />
+        <span class="hint" style="margin:0">求测地经度，如北京 116.4 / 成都 104.1</span>
+      </div>
       <p class="hint" id="gErr" style="color:#c9605a"></p>
     </div>
     <div class="row">
       <button class="btn ghost sm" id="backG1">返回问题</button>
       <button class="btn" id="doGz">起 卦</button>
+    </div>
+  </section>
+
+  <!-- ============ 干支 · 抽牌 ============ -->
+  <section id="gstepDraw" class="hidden">
+    <div class="card">
+      <h2>抽取干支牌</h2>
+      <p class="hint" id="gzDrawHint">六十甲子已洗匀。静心默念所问之事，点开其中一张。</p>
+      <div class="gz-deck" id="gzDeck"></div>
     </div>
   </section>
 
@@ -2803,7 +2865,7 @@ function gzLunarToSolar(lY, lM, lD, isLeap){
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-const gzState = { q:'', birth:null, time:null, salt:0 };
+const gzState = { q:'', birth:null, time:null, salt:0, gender:'男', lon:120, tst:false, drawing:false, deck:null };
 let gzLast = null, gzAborter = null;
 
 function gzHash(s){
@@ -2817,11 +2879,11 @@ function gzRand(seed){
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-function gzBuild(birth, reqTime, q, salt){
+function gzBuild(birth, reqTime, q, salt, forcedJz){
   const hz = Math.floor(((birth.getHours() + 1) % 24) / 2);       // 时辰序 0=子
   const ming = birth.getFullYear() + (birth.getMonth() + 1) + birth.getDate() + (hz + 1);
   const key = `${qmFmt(reqTime)}|${birth.getFullYear()}-${birth.getMonth() + 1}-${birth.getDate()}-${hz}|${q}|${salt}`;
-  const jz = 1 + Math.floor(gzRand(gzHash(key)) * 60);            // 六十甲子 1~60
+  const jz = forcedJz || (1 + Math.floor(gzRand(gzHash(key)) * 60));  // 六十甲子 1~60
   const gan = QM_GAN[(jz - 1) % 10], zhi = QM_ZHI[(jz - 1) % 12];
   const gzText = gan + zhi;
   const nayinIdx = Math.floor((jz - 1) / 2);
@@ -2831,31 +2893,66 @@ function gzBuild(birth, reqTime, q, salt){
   return {
     jz, gzText, gan, zhi, ganWx, zhiWx, nayin, nayinWx, ming,
     birthSizhu: sizhu(birth), reqSizhu: sizhu(reqTime),
-    reqTime, birth, hz
+    reqTime, birth, hz,
+    gender: gzState.gender, tst: gzState.tst, lon: gzState.lon
   };
 }
 function gzRender(r){
   gzLast = r;
+  const tstTag = r.tst ? `（真太阳时 · 东经 ${r.lon.toFixed(1)}°）` : '';
   $('#gzMeta').innerHTML =
     `<b style="font-size:42px;letter-spacing:6px;display:block;margin:6px 0">${r.gzText}</b>` +
     `六十甲子第 ${r.jz} 位 · ${r.nayin}（${r.nayinWx}）<br>` +
     `天干 ${r.gan}（${r.ganWx}）　地支 ${r.zhi}（${r.zhiWx}）<br>` +
-    `出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）<span class="hint" style="display:block">四柱 ${r.birthSizhu.text}</span>` +
-    `求测 ${qmFmt(r.reqTime)}<span class="hint" style="display:block">四柱 ${r.reqSizhu.text}</span>`;
+    `出生 ${qmFmt(r.birth)}${tstTag}（${QM_ZHI[r.hz]}时）<span class="hint" style="display:block">四柱 ${r.birthSizhu.text}</span>` +
+    `求测 ${qmFmt(r.reqTime)}${tstTag}<span class="hint" style="display:block">四柱 ${r.reqSizhu.text}</span>`;
   $('#gzTags').innerHTML = [
     '<span class="tag">干支起卦</span>',
+    `<span class="tag">${r.gender}命</span>`,
     `<span class="tag">纳音 ${r.nayin}（${r.nayinWx}）</span>`,
     `<span class="tag b">命数 ${r.ming}</span>`
   ].join('');
 }
 function goGzStep(n){
+  const draw = n === 'draw';
+  const stepNum = draw ? 2 : n;
   [1,2,3].forEach(i => {
-    $('#gstep' + i).classList.toggle('hidden', i !== n);
-    $('#st' + i).classList.toggle('on', i <= n);
+    $('#gstep' + i).classList.toggle('hidden', i !== stepNum);
+    $('#st' + i).classList.toggle('on', i <= stepNum);
   });
+  const drawEl = $('#gstepDraw');
+  if (drawEl) drawEl.classList.toggle('hidden', !draw);
   if (n === 2) $('#gNow').textContent = '当前时间：' + qmFmt(new Date());
   window.scrollTo({ top:0, behavior:'smooth' });
 }
+/* 洗牌：用种子把 60 个甲子序打乱，用户点开第 i 张 = deck[i] */
+function gzShuffleDeck(seed){
+  const arr = Array.from({ length:60 }, (_, i) => i + 1);
+  let s = seed >>> 0;
+  for (let i = 59; i > 0; i--){
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function gzEnterDraw(){
+  gzState.drawing = false;
+  gzState.deck = gzShuffleDeck(gzHash(`${qmFmt(gzState.reqUsed)}|${birthKey(gzState.birthUsed)}|${gzState.q}|${gzState.salt}`));
+  $('#gzDrawHint').textContent = '六十甲子已洗匀。静心默念所问之事，点开其中一张。';
+  goGzStep('draw');
+  $('#gzDeck').innerHTML = gzState.deck.map((jz, i) => {
+    const gan = QM_GAN[(jz - 1) % 10], zhi = QM_ZHI[(jz - 1) % 12];
+    const ny = GZ_NAYIN[Math.floor((jz - 1) / 2)];
+    return `<button class="gz-card" data-i="${i}" type="button" style="animation-delay:${i * 11}ms">
+      <div class="gz-card-inner">
+        <div class="gz-face gz-back">❖</div>
+        <div class="gz-face gz-front"><b>${gan}${zhi}</b><span>${ny}</span></div>
+      </div>
+    </button>`;
+  }).join('');
+}
+function birthKey(d){ return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}`; }
 function buildGzPrompt(){
   const r = gzLast;
   return `你是一位精通传统干支纳音的老先生，说人话、讲实事，不故弄玄虚。
@@ -2863,8 +2960,8 @@ function buildGzPrompt(){
 【问事】
 ${gzState.q}
 
-【求测者】出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时），命数 ${r.ming}
-【求测时间】${qmFmt(r.reqTime)}
+【求测者】${r.gender === '女' ? '女' : '男'}，出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时），命数 ${r.ming}
+【求测时间】${qmFmt(r.reqTime)}${r.tst ? `（已按真太阳时校正，东经 ${r.lon.toFixed(1)}°）` : ''}
 【抽取干支】${r.gzText}（六十甲子第 ${r.jz} 位）
 【纳音】${r.nayin}（${r.nayinWx}）
 【天干地支五行】天干 ${r.gan}（${r.ganWx}），地支 ${r.zhi}（${r.zhiWx}）
@@ -3273,14 +3370,44 @@ function init(){
       d = t;
     }
     $('#gErr').textContent = '';
+    let lon = parseFloat($('#gzLon').value);
+    if (isNaN(lon)) lon = 120;
+    lon = Math.max(73, Math.min(135, lon));
+    gzState.lon = lon;
+    gzState.tst = $('#gzTst').checked;
     gzState.birth = birth;
     gzState.time = d;
-    const r = gzBuild(birth, d, gzState.q, gzState.salt);
-    gzRender(r);
-    addHistory('ganzhi', gzState.q, r.gzText + ' · ' + r.nayin);
-    goGzStep(3);
-    callGzAI();
+    gzState.birthUsed = gzState.tst ? qmTrueSolar(birth, lon) : birth;
+    gzState.reqUsed  = gzState.tst ? qmTrueSolar(d, lon) : d;
+    gzEnterDraw();
   };
+  /* 性别切换 */
+  function gzSetSex(g){
+    gzState.gender = g;
+    $('#gzSexM').className = 'btn sm' + (g === '男' ? '' : ' ghost');
+    $('#gzSexF').className = 'btn sm' + (g === '女' ? '' : ' ghost');
+  }
+  $('#gzSexM').onclick = () => gzSetSex('男');
+  $('#gzSexF').onclick = () => gzSetSex('女');
+  /* 抽牌：点开一张即定，翻转后进入解卦 */
+  $('#gzDeck').addEventListener('click', e => {
+    const card = e.target.closest('.gz-card');
+    if (!card || gzState.drawing) return;
+    gzState.drawing = true;
+    const i = +card.dataset.i;
+    const jz = gzState.deck[i];
+    card.style.animation = 'none';   // 终止入场动画，避免翻转时抖动
+    card.classList.add('flipped');
+    [...$('#gzDeck').children].forEach(c => { if (c !== card) c.classList.add('dim'); });
+    $('#gzDrawHint').textContent = '牌已翻开，正在为你解卦…';
+    setTimeout(() => {
+      const r = gzBuild(gzState.birthUsed, gzState.reqUsed, gzState.q, gzState.salt, jz);
+      gzRender(r);
+      addHistory('ganzhi', gzState.q, r.gzText + ' · ' + r.nayin);
+      goGzStep(3);
+      callGzAI();
+    }, 1500);
+  });
   $('#gzAgain').onclick = () => { if (gzLast) callGzAI(); };
   $('#gzNew').onclick = () => {
     if (gzAborter) gzAborter.abort();
