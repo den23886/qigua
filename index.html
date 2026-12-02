@@ -648,9 +648,23 @@
     <div class="card">
       <h2>你的出生时间</h2>
       <p class="hint">只看年月日时，具体分钟不影响命数。请如实填写。</p>
-      <div class="row" style="justify-content:flex-start">
+      <div class="row" style="justify-content:center;gap:8px;margin-bottom:10px">
+        <button class="btn sm" id="gzCalSolar" type="button">公历</button>
+        <button class="btn ghost sm" id="gzCalLunar" type="button">农历</button>
+      </div>
+      <div id="gzBirthSolar" class="row" style="justify-content:flex-start">
         <label class="qm-lbl" for="gBirth">出生时间</label>
         <input type="datetime-local" id="gBirth" />
+      </div>
+      <div id="gzBirthLunar" class="hidden">
+        <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;align-items:center">
+          <select id="gLYear"></select>
+          <select id="gLMonth"></select>
+          <select id="gLDay"></select>
+          <label class="qm-lbl" for="gLHour">时辰</label>
+          <select id="gLHour"></select>
+        </div>
+        <p class="hint" id="gLHint" style="margin-top:6px"></p>
       </div>
     </div>
     <div class="card">
@@ -2716,6 +2730,70 @@ const GZ_NAYIN = ['海中金','炉中火','大林木','路旁土','剑锋金','�
 const GZ_NAYIN_WX = ['金','火','木','土','金','火','水','土','金','木','水','土','火','木','水','金','火','木','土','金','火','水','土','金','木','水','土','火','木','水'];
 const GZ_GAN_WX = {甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
 const GZ_ZHI_WX = {子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
+
+/* ---- 四柱：公历时间 → 年月日时干支（立春换年、节气换月、23点换日） ---- */
+const GZ_JIE_MZ = {1:4,3:5,5:6,7:7,9:8,11:9,13:10,15:11,17:0,19:1,21:2,23:3}; // 节在 QM_TERM_BY_DEG 的索引 → 月支序(子0)
+function sizhu(date){
+  const h = date.getHours();
+  const dayDate = h >= 23 ? new Date(date.getTime() + 86400000) : date;
+  const jdn = qmJDN(dayDate.getFullYear(), dayDate.getMonth() + 1, dayDate.getDate());
+  const off = jdn - 2451545;
+  const dg = ((4 + off) % 10 + 10) % 10;
+  const dz = ((6 + off) % 12 + 12) % 12;
+  const hz = Math.floor(((h + 1) % 24) / 2);
+  const hg = (dg * 2 + hz) % 10;
+  // 年柱：立春(黄经315°)为界
+  const L = qmSunLon(qmJD(date));
+  const gzYear = (L >= 315) ? date.getFullYear() : date.getFullYear() - 1;
+  const yg = ((gzYear - 4) % 10 + 10) % 10;
+  const yz = ((gzYear - 4) % 12 + 12) % 12;
+  // 月柱：当前节气段往前找最近的节
+  let k = QM_TERM_BY_DEG.indexOf(qmTermBefore(date).name);
+  let mz = 2;
+  for (let i = 0; i < 24; i++){
+    const idx = ((k - i) % 24 + 24) % 24;
+    if (idx in GZ_JIE_MZ){ mz = GZ_JIE_MZ[idx]; break; }
+  }
+  const yinGan = (yg * 2 + 2) % 10;                       // 五虎遁：年干起寅月干
+  const mg = (yinGan + ((mz - 2 + 12) % 12)) % 10;
+  return {
+    year: QM_GAN[yg] + QM_ZHI[yz],
+    month: QM_GAN[mg] + QM_ZHI[mz],
+    day: QM_GAN[dg] + QM_ZHI[dz],
+    hour: QM_GAN[hg] + QM_ZHI[hz],
+    text: QM_GAN[yg] + QM_ZHI[yz] + ' ' + QM_GAN[mg] + QM_ZHI[mz] + ' ' + QM_GAN[dg] + QM_ZHI[dz] + ' ' + QM_GAN[hg] + QM_ZHI[hz]
+  };
+}
+
+/* ---- 农历 ↔ 公历（1900-2100） ---- */
+const GZ_LUNAR = [0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520];
+function gzLeapMonth(y){ return GZ_LUNAR[y - 1900] & 0xf; }
+function gzLeapDays(y){ return gzLeapMonth(y) ? (GZ_LUNAR[y - 1900] & 0x10000 ? 30 : 29) : 0; }
+function gzMonthDays(y, m){ return (GZ_LUNAR[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+function gzLYearDays(y){
+  let s = 348;
+  for (let i = 0x8000; i > 0x8; i >>= 1) s += (GZ_LUNAR[y - 1900] & i) ? 1 : 0;
+  return s + gzLeapDays(y);
+}
+/* 农历 → 公历，返回本地 Date（中国时区当天0点），输入无效返回 null */
+function gzLunarToSolar(lY, lM, lD, isLeap){
+  if (lY < 1900 || lY > 2100) return null;
+  if (isLeap && gzLeapMonth(lY) !== lM) return null;
+  if (lD < 1 || lD > (isLeap ? gzLeapDays(lY) : gzMonthDays(lY, lM))) return null;
+  let off = 0;
+  for (let y = 1900; y < lY; y++) off += gzLYearDays(y);
+  const leap = gzLeapMonth(lY);
+  for (let m = 1; m < lM; m++){
+    off += gzMonthDays(lY, m);
+    if (m === leap) off += gzLeapDays(lY);
+  }
+  if (isLeap) off += gzMonthDays(lY, lM);
+  off += lD - 1;
+  const base = Date.UTC(1900, 0, 31) + 8 * 3600000;  // 1900-01-31 = 农历1900正月初一
+  const d = new Date(base + off * 86400000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
 const gzState = { q:'', birth:null, time:null, salt:0 };
 let gzLast = null, gzAborter = null;
 
@@ -2743,6 +2821,7 @@ function gzBuild(birth, reqTime, q, salt){
   const ganWx = GZ_GAN_WX[gan], zhiWx = GZ_ZHI_WX[zhi];
   return {
     jz, gzText, gan, zhi, ganWx, zhiWx, nayin, nayinWx, ming,
+    birthSizhu: sizhu(birth), reqSizhu: sizhu(reqTime),
     reqTime, birth, hz
   };
 }
@@ -2750,9 +2829,10 @@ function gzRender(r){
   gzLast = r;
   $('#gzMeta').innerHTML =
     `<b style="font-size:42px;letter-spacing:6px;display:block;margin:6px 0">${r.gzText}</b>` +
-    `六十甲子第 ${r.jz} 位 · ${r.nayin}<br>` +
+    `六十甲子第 ${r.jz} 位 · ${r.nayin}（${r.nayinWx}）<br>` +
     `天干 ${r.gan}（${r.ganWx}）　地支 ${r.zhi}（${r.zhiWx}）<br>` +
-    `出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）　求测 ${qmFmt(r.reqTime)}`;
+    `出生 ${qmFmt(r.birth)}（${QM_ZHI[r.hz]}时）<span class="hint" style="display:block">四柱 ${r.birthSizhu.text}</span>` +
+    `求测 ${qmFmt(r.reqTime)}<span class="hint" style="display:block">四柱 ${r.reqSizhu.text}</span>`;
   $('#gzTags').innerHTML = [
     '<span class="tag">干支起卦</span>',
     `<span class="tag">纳音 ${r.nayin}（${r.nayinWx}）</span>`,
@@ -3094,6 +3174,54 @@ function init(){
   };
 
   /* ---- 干支起卦事件 ---- */
+  gzState.calType = 'solar';
+  /* 填充农历下拉 */
+  (function initLunar(){
+    const ySel = $('#gLYear'), mSel = $('#gLMonth'), dSel = $('#gLDay'), hSel = $('#gLHour');
+    const years = [];
+    for (let y = 1930; y <= 2030; y++) years.push(y);
+    ySel.innerHTML = years.map(y => `<option value="${y}">${y}年</option>`).join('');
+    ySel.value = 1995;
+    hSel.innerHTML = QM_ZHI.slice(0, 12).map((z, i) => `<option value="${i * 2}">${z}时</option>`).join('');
+    function fillMonths(){
+      const y = +ySel.value;
+      const leap = gzLeapMonth(y);
+      let opts = [];
+      for (let m = 1; m <= 12; m++){
+        opts.push(`<option value="${m}">${m}月</option>`);
+        if (m === leap) opts.push(`<option value="L${m}">闰${m}月</option>`);
+      }
+      mSel.innerHTML = opts.join('');
+      fillDays();
+    }
+    function fillDays(){
+      const y = +ySel.value;
+      const mv = mSel.value;
+      const isLeap = mv[0] === 'L';
+      const m = isLeap ? +mv.slice(1) : +mv;
+      const days = isLeap ? gzLeapDays(y) : gzMonthDays(y, m);
+      const cur = +dSel.value || 1;
+      dSel.innerHTML = Array.from({ length: days }, (_, i) => `<option value="${i + 1}">${i + 1}日</option>`).join('');
+      dSel.value = Math.min(cur, days);
+      const solar = gzLunarToSolar(y, m, Math.min(cur, days), isLeap);
+      $('#gLHint').textContent = solar ? `（对应公历 ${qmFmt(solar).slice(0, 10)}）` : '';
+    }
+    ySel.addEventListener('change', fillMonths);
+    mSel.addEventListener('change', fillDays);
+    dSel.addEventListener('change', fillDays);
+    fillMonths();
+    hSel.value = 14; // 默认午时
+  })();
+  function gzSwitchCal(t){
+    gzState.calType = t;
+    $('#gzBirthSolar').classList.toggle('hidden', t !== 'solar');
+    $('#gzBirthLunar').classList.toggle('hidden', t !== 'lunar');
+    $('#gzCalSolar').className = 'btn sm' + (t === 'solar' ? '' : ' ghost');
+    $('#gzCalLunar').className = 'btn sm' + (t === 'lunar' ? '' : ' ghost');
+  }
+  $('#gzCalSolar').onclick = () => gzSwitchCal('solar');
+  $('#gzCalLunar').onclick = () => gzSwitchCal('lunar');
+
   $('#gChips').innerHTML = GZ_CHIPS.map(q => `<span class="chip">${q}</span>`).join('');
   $('#gChips').addEventListener('click', e => {
     if (!e.target.classList.contains('chip')) return;
@@ -3111,10 +3239,23 @@ function init(){
   });
   $('#backG1').onclick = () => goGzStep(1);
   $('#doGz').onclick = () => {
-    const bv = $('#gBirth').value;
-    if (!bv){ $('#gErr').textContent = '请先填写出生时间'; return; }
-    const birth = new Date(bv);
-    if (isNaN(birth.getTime())){ $('#gErr').textContent = '出生时间格式不对'; return; }
+    let birth = null;
+    if (gzState.calType === 'solar'){
+      const bv = $('#gBirth').value;
+      if (!bv){ $('#gErr').textContent = '请先填写出生时间'; return; }
+      birth = new Date(bv);
+      if (isNaN(birth.getTime())){ $('#gErr').textContent = '出生时间格式不对'; return; }
+    } else {
+      const y = +$('#gLYear').value;
+      const mv = $('#gLMonth').value;
+      const isLeap = mv[0] === 'L';
+      const m = isLeap ? +mv.slice(1) : +mv;
+      const d = +$('#gLDay').value;
+      const hour = +$('#gLHour').value;
+      const solar = gzLunarToSolar(y, m, d, isLeap);
+      if (!solar){ $('#gErr').textContent = '农历日期无效'; return; }
+      birth = new Date(solar.getFullYear(), solar.getMonth(), solar.getDate(), hour, 0);
+    }
     let d = new Date();
     const tv = $('#gTime').value;
     if (tv){
