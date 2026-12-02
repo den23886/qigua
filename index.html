@@ -2931,7 +2931,7 @@ function goGzStep(n){
   const draw = n === 'draw';
   const stepNum = draw ? 2 : n;
   [1,2,3].forEach(i => {
-    $('#gstep' + i).classList.toggle('hidden', i !== stepNum);
+    $('#gstep' + i).classList.toggle('hidden', draw ? true : (i !== stepNum));
     $('#st' + i).classList.toggle('on', i <= stepNum);
   });
   const drawEl = $('#gstepDraw');
