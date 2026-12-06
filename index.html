@@ -853,6 +853,14 @@
       <a class="btn gold" id="payAfdianBtn" style="margin-top:10px;display:none">去爱发电订阅会员</a>
       <p class="pay-desc" style="margin:8px 0 0;font-size:12px">在爱发电订阅后会收到激活码，粘贴即可自助开通。遇到问题可在爱发电私信我。</p>
       <p class="pay-desc" id="payAfdianTip" style="margin:6px 0 0;font-size:12px"></p>
+      <div class="pay-code" style="margin-top:12px;padding-top:12px;border-top:1px dashed rgba(217,178,106,.25)">
+        <label>在爱发电买了？粘贴订单号自动领码</label>
+        <input type="text" id="afdianOrderNo" placeholder="爱发电「我的订单」里的订单号" autocomplete="off" spellcheck="false" />
+        <div class="pay-btns">
+          <button class="btn ghost" id="afdianClaimBtn" style="flex:0 0 auto;width:auto;padding:12px 16px">领取激活码</button>
+        </div>
+        <p class="pay-desc" id="afdianClaimTip" style="margin:6px 0 0;font-size:12px"></p>
+      </div>
       <div class="pay-code">
         <label>已有激活码？</label>
         <input type="text" id="payCode" placeholder="QG-S-000001-20270101-XXXXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" />
@@ -1856,6 +1864,39 @@ function applyRedeem(){
   toast(r.msg);
   closePay();
   renderHistory();
+}
+
+async function applyAfdianClaim(){
+  const orderNo = $('#afdianOrderNo').value.trim();
+  const tip = $('#afdianClaimTip');
+  if (!orderNo){ tip.style.color = '#c9605a'; tip.textContent = '请输入爱发电订单号'; return; }
+  const btn = $('#afdianClaimBtn');
+  btn.disabled = true; btn.textContent = '领取中…';
+  tip.style.color = ''; tip.textContent = '正在查询订单…';
+  try {
+    const cur = (getEnt().expiry || '');
+    const res = await fetch('/api/afdian-claim', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order: orderNo, curExpiry: cur })
+    });
+    const j = await res.json();
+    if (!j.ok){ tip.style.color = '#c9605a'; tip.textContent = j.msg || '领取失败'; return; }
+    const r = redeem(j.code);
+    if (!r.ok){ tip.style.color = '#c9605a'; tip.textContent = r.msg; return; }
+    tip.style.color = '';
+    tip.textContent = '领取成功：' + j.code + '（有效期至 ' + j.expiry + '）';
+    const e = getEnt();
+    if (e.chat && S.result) showChatArea();
+    $('#aiHint').textContent = '会员 · ' + vipStatusText();
+    toast(r.msg);
+    setTimeout(() => closePay(), 900);
+    renderHistory();
+  } catch (err) {
+    tip.style.color = '#c9605a';
+    tip.textContent = '网络错误，请重试';
+  } finally {
+    btn.disabled = false; btn.textContent = '领取激活码';
+  }
 }
 
 function appendChatMsg(role, text){
@@ -3165,6 +3206,10 @@ function init(){
   /* ---- 付费解锁事件 ---- */
   $('#closePay').onclick = closePay;
   $('#redeemBtn').onclick = applyRedeem;
+  $('#afdianClaimBtn').onclick = applyAfdianClaim;
+  $('#afdianOrderNo').addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); applyAfdianClaim(); }
+  });
   $('#acctLogin').onclick = () => doAcct('login');
   $('#acctRegister').onclick = () => doAcct('register');
   $('#unlockChat').onclick = () => openPay('C');
