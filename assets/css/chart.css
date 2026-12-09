@@ -1,0 +1,207 @@
+/* 玄机阁 · 盘面样式 */
+
+/* ============ 紫微 4x4 盘 ============ */
+.zw-board{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(4,auto);
+  grid-template-areas:
+    "si   wu   wei  shen"
+    "chen zhong zhong you"
+    "mao  zhong zhong xu"
+    "yin  chou zi   hai";
+  gap:5px;
+  background:rgba(217,178,106,.06);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:6px;
+}
+.zw-cell{
+  position:relative;min-width:0;overflow:hidden;
+  background:#0e131a;border:1px solid #222b38;border-radius:8px;
+  padding:5px 6px;display:flex;flex-direction:column;gap:2px;
+  transition:.2s;
+}
+.zw-cell.si{grid-area:si}.zw-cell.wu{grid-area:wu}.zw-cell.wei{grid-area:wei}.zw-cell.shen{grid-area:shen}
+.zw-cell.chen{grid-area:chen}.zw-cell.you{grid-area:you}
+.zw-cell.mao{grid-area:mao}.zw-cell.xu{grid-area:xu}
+.zw-cell.yin{grid-area:yin}.zw-cell.chou{grid-area:chou}.zw-cell.zi{grid-area:zi}.zw-cell.hai{grid-area:hai}
+.zw-cell .ph{
+  display:flex;align-items:center;justify-content:space-between;gap:3px;
+  font-size:10px;color:#8a8f99;letter-spacing:.04em;line-height:1.2;
+}
+.zw-cell .ph b{color:var(--gold);font-weight:500;font-size:10px}
+.zw-cell .ph em{
+  font-style:normal;font-size:9px;color:#221a0b;background:var(--gold);
+  border-radius:3px;padding:0 3px;line-height:1.5;
+}
+.zw-stars{display:flex;flex-wrap:wrap;gap:2px 4px;align-content:flex-start}
+.zw-stars .st{font-size:10px;line-height:1.35;color:var(--text);white-space:nowrap}
+.zw-stars .st.main{color:#f3e3bc;font-weight:600}
+.zw-stars .st .br{font-size:8px;color:#7f8794;margin-left:1px}
+.zw-stars .st .mu{
+  font-size:8px;color:#221a0b;background:var(--gold);border-radius:2px;
+  padding:0 2px;margin-left:1px;font-weight:600;
+}
+.zw-stars .st .mu.ji{background:#c9605a;color:#fff}
+.zw-stars .st .mu.ke{background:#6a9ec9;color:#fff}
+.zw-stars .st .mu.quan{background:#8fbf7a;color:#10200c}
+.zw-stars.minor .st{font-size:9px;color:#9aa1ad}
+.zw-dec{margin-top:auto;font-size:9px;color:#6e7684;letter-spacing:.02em}
+.zw-badge{
+  position:absolute;right:3px;bottom:3px;font-size:8px;letter-spacing:.02em;
+  color:#221a0b;background:var(--gold);border-radius:3px;padding:0 3px;
+}
+.zw-cell.is-xiu{border-color:rgba(217,178,106,.45);box-shadow:inset 0 0 16px -6px rgba(217,178,106,.7)}
+.zw-cell.is-year{border-color:rgba(111,174,139,.6);box-shadow:inset 0 0 16px -6px rgba(111,174,139,.7)}
+.zw-cell.is-da{border-color:rgba(106,158,201,.55);box-shadow:inset 0 0 16px -6px rgba(106,158,201,.6)}
+
+.zw-center{
+  grid-area:zhong;min-width:0;overflow:hidden;
+  background:linear-gradient(160deg,rgba(217,178,106,.09),rgba(217,178,106,.02));
+  border:1px solid rgba(217,178,106,.22);border-radius:10px;
+  padding:10px;display:flex;flex-direction:column;gap:6px;
+}
+.zw-center .zw-title{font-family:"Songti SC","STSong",serif;font-size:15px;letter-spacing:.2em;color:var(--gold-2);text-align:center}
+.zw-center .zw-sub{font-size:10px;color:var(--dim);text-align:center;letter-spacing:.08em}
+.zw-meta{display:grid;grid-template-columns:1fr;gap:2px;font-size:10px;color:#a9b0bd}
+.zw-meta>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+.zw-meta span{color:#6e7684;flex:none}
+.zw-meta b{color:var(--gold-2);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.zw-four{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:9px}
+.zw-four i{
+  font-style:normal;color:#221a0b;background:var(--gold);border-radius:3px;padding:1px 4px;
+}
+.zw-four i.ji{background:#c9605a;color:#fff}
+.zw-four i.ke{background:#6a9ec9;color:#fff}
+.zw-four i.quan{background:#8fbf7a;color:#10200c}
+.zw-period{display:flex;gap:3px;margin-top:auto}
+.zw-period button{
+  flex:1;font-size:10px;font-family:inherit;padding:5px 2px;border-radius:6px;cursor:pointer;
+  background:#0b0e13;border:1px solid #28303e;color:var(--dim);transition:.2s;
+}
+.zw-period button.on{background:rgba(217,178,106,.16);border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+
+@media(max-width:560px){
+  .zw-board{gap:3px;padding:4px}
+  .zw-cell{padding:3px 4px;border-radius:6px}
+  .zw-cell .ph{font-size:8px}
+  .zw-cell .ph b{font-size:8px}
+  .zw-cell .ph em{font-size:7px;padding:0 2px}
+  .zw-stars .st{font-size:8px}
+  .zw-stars.minor .st{font-size:7px}
+  .zw-dec{font-size:7px}
+  .zw-center .zw-title{font-size:12px}
+  .zw-meta{font-size:8px;gap:1px 4px}
+  .zw-four{font-size:7px}
+  .zw-period button{font-size:8px;padding:4px 1px}
+}
+
+/* 星曜说明 */
+.zw-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--dim);margin-top:10px}
+.zw-legend i{font-style:normal;color:var(--gold)}
+
+/* ============ 玄空九宫 ============ */
+.fw-board{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  background:rgba(217,178,106,.05);border:1px solid var(--line);
+  border-radius:14px;padding:6px;aspect-ratio:1/1;
+}
+.fw-cell{
+  position:relative;background:#0e131a;border:1px solid #222b38;border-radius:8px;
+  padding:6px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;
+}
+.fw-cell .dir{font-size:10px;color:#6e7684;letter-spacing:.06em}
+.fw-cell .wx{font-size:9px;color:#4e5563}
+.fw-nums{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:baseline}
+.fw-nums .n{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.fw-nums .n em{font-style:normal;font-size:8px;color:#6e7684}
+.fw-nums .n b{font-size:16px;font-weight:600;font-family:"Songti SC","STSong",serif}
+.fw-nums .n.y b{color:var(--dim)}
+.fw-nums .n.s b{color:#e8d7ae}
+.fw-nums .n.x b{color:#9fc4a8}
+.fw-cell.center{
+  background:linear-gradient(160deg,rgba(217,178,106,.1),rgba(217,178,106,.02));
+  border-color:rgba(217,178,106,.28);
+}
+.fw-cell.center .fx-title{font-family:"Songti SC","STSong",serif;color:var(--gold-2);font-size:12px;letter-spacing:.1em}
+.fw-cell.center .fx-sub{font-size:9px;color:var(--dim);margin-top:2px}
+.fw-cell .gz{font-size:9px;color:#8a8f99;line-height:1.4}
+.fw-cell .gz.good{color:#8fbf7a}
+.fw-cell .gz.bad{color:#c9605a}
+.fw-cell .mark{
+  position:absolute;right:4px;top:4px;font-size:8px;padding:0 3px;border-radius:3px;
+  background:rgba(217,178,106,.2);color:var(--gold);letter-spacing:.02em;
+}
+.fw-cell.double{box-shadow:inset 0 0 18px -6px rgba(217,178,106,.9);border-color:rgba(217,178,106,.5)}
+@media(max-width:520px){
+  .fw-cell{padding:4px}
+  .fw-nums .n b{font-size:13px}
+  .fw-cell .dir{font-size:8px}
+  .fw-cell .gz{font-size:8px}
+}
+
+/* 户型图叠加 */
+.fs-stage{
+  position:relative;overflow:hidden;border-radius:12px;background:#0b0e13;
+  border:1px solid #222b38;touch-action:none;user-select:none;
+}
+.fs-stage img{display:block;width:100%;height:auto;pointer-events:none}
+.fs-grid{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  transform-origin:center center;pointer-events:none;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+}
+.fs-grid .c{
+  border:1px solid rgba(217,178,106,.55);position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(13,16,21,.48);gap:1px;min-width:0;
+}
+.fs-grid .c .lb{font-size:8px;color:var(--gold-2);letter-spacing:.02em;line-height:1.2;text-shadow:0 1px 2px #000}
+.fs-grid .c .nums{font-size:9px;color:#fff;line-height:1.2;text-align:center;text-shadow:0 1px 2px #000}
+.fs-grid .c .nums b{font-family:"Songti SC","STSong",serif}
+.fs-grid .c:nth-child(1),.fs-grid .c:nth-child(2),.fs-grid .c:nth-child(3){border-top-width:2px}
+.fs-grid .c:nth-child(7),.fs-grid .c:nth-child(8),.fs-grid .c:nth-child(9){border-bottom-width:2px}
+.fs-grid .c:nth-child(1),.fs-grid .c:nth-child(4),.fs-grid .c:nth-child(7){border-left-width:2px}
+.fs-grid .c:nth-child(3),.fs-grid .c:nth-child(6),.fs-grid .c:nth-child(9){border-right-width:2px}
+.fs-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fs-tools button{
+  font-size:12px;font-family:inherit;padding:7px 12px;border-radius:8px;cursor:pointer;
+  background:#141a23;border:1px solid #28303e;color:#a9b0bd;transition:.2s;
+}
+.fs-tools button:hover{border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+.fs-tools button.on{background:rgba(217,178,106,.16);border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+.fs-slider{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--dim)}
+.fs-slider input[type=range]{flex:1;accent-color:var(--gold)}
+
+/* 分享卡 */
+.share-card{background:#0d1015;padding:20px;width:100%}
+.share-card .sc-head{text-align:center;padding-bottom:12px;border-bottom:1px solid rgba(217,178,106,.2);margin-bottom:14px}
+.share-card .sc-head .t{font-family:"Songti SC","STSong",serif;font-size:20px;letter-spacing:.24em;color:var(--gold-2)}
+.share-card .sc-head .s{font-size:10px;color:#8a8f99;letter-spacing:.2em;margin-top:4px}
+.share-card .sc-foot{text-align:center;font-size:9px;color:#5c6270;margin-top:14px;line-height:1.7}
+
+/* 三盘合参 */
+.hc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.hc-item{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;
+  border:1px solid #262e3b;background:rgba(255,255,255,.02);
+}
+.hc-item.ok{border-color:rgba(217,178,106,.3);background:rgba(217,178,106,.04)}
+.hc-item .dot{
+  flex:none;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:18px;
+  text-align:center;border:1px solid #39424f;color:#6e7684;margin-top:1px;
+}
+.hc-item.ok .dot{border-color:rgba(217,178,106,.7);color:#0d1015;background:var(--gold)}
+.hc-item .bd{flex:1;min-width:0}
+.hc-item .nm{font-size:13px;color:var(--gold-2);letter-spacing:.06em}
+.hc-item .ds{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.5;word-break:break-word}
+.hc-item .go{flex:none;font-size:11px;color:#6e7684;white-space:nowrap;margin-top:3px;text-decoration:none}
+.hc-item a.go{color:var(--gold)}
+.hc-sum{
+  display:grid;gap:5px;font-size:11px;color:#b9bfc9;line-height:1.5;
+  padding-bottom:12px;border-bottom:1px dashed rgba(217,178,106,.2);margin-bottom:14px;
+}
+.hc-sum>div{display:flex;gap:8px}
+.hc-sum b{flex:none;color:var(--gold);font-weight:500;letter-spacing:.1em}
+.hc-sum span{color:#c9c4b9;word-break:break-word}

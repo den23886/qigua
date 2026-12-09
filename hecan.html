@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0d1015" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="玄机阁" />
+<title>三盘合参 · 玄机阁</title>
+<link rel="stylesheet" href="assets/css/base.css" />
+<link rel="stylesheet" href="assets/css/chart.css" />
+</head>
+<body>
+<div class="app">
+  <a class="back" href="xuan.html">← 返回</a>
+  <div class="topbar">
+    <div class="brand">三盘合参<small>紫微 · 面相 · 玄空</small></div>
+  </div>
+
+  <div class="card">
+    <h2>三盘状态</h2>
+    <p class="hint" id="missNote">正在读取本机已完成的排盘…</p>
+    <div class="hc-list" id="statusList"></div>
+    <button class="btn" id="hecanBtn" style="margin-top:16px" disabled>开始合参</button>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="share-card" id="shareArea">
+      <div class="sc-head">
+        <div class="t">三 盘 合 参</div>
+        <div class="s">紫微 · 面相 · 玄空</div>
+      </div>
+      <div class="hc-sum">
+        <div><b>紫微</b><span id="sumZw">—</span></div>
+        <div><b>面相</b><span id="sumFace">—</span></div>
+        <div><b>玄空</b><span id="sumFs">—</span></div>
+      </div>
+      <div class="ai-head">
+        <span class="t">交 叉 印 证</span>
+        <span class="badge-ai no-shot">AI</span>
+      </div>
+      <div class="ai-box" id="aiBox"></div>
+      <p class="ai-note no-shot" id="aiNote"></p>
+      <div class="sc-foot">玄机阁 · 三盘合参 · 内容由 AI 生成，仅供传统文化参考</div>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost sm no-shot" id="shareBtn">保存长图</button>
+      <a class="btn gray sm no-shot" href="xuan.html">回首页</a>
+    </div>
+
+    <div class="card chat hidden" id="chatCard">
+      <div class="ai-head"><span class="t">继续追问</span></div>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+
+  <div class="disc">
+    本页内容为传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据。<br />
+    三科结论不一致时以哪一科为主，仅代表本次提示词的取舍逻辑，并非客观定论。
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ent.js"></script>
+<script src="assets/js/ai.js"></script>
+<script src="assets/js/vip-gate.js"></script>
+<script src="assets/vendor/html2canvas.min.js"></script>
+<script src="assets/js/share.js"></script>
+<script src="assets/js/fengshui/xuankong.js"></script>
+<script src="assets/js/face/prompt.js"></script>
+<script src="assets/js/hecan/prompt.js"></script>
+<script src="assets/js/hecan/page.js"></script>
+</body>
+</html>
