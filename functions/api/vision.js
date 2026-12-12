@@ -142,15 +142,15 @@ export async function onRequestPost({ request, env }) {
   /* 探针：最小化 fetch 上游，返回状态与片段，用于定位网络层问题 */
   if (body && body.probe === true) {
     const base = (env.VISION_BASE || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
-    const model = env.VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
     try {
-      const r = await fetch(base + '/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (env.VISION_KEY || '') },
-        body: JSON.stringify({ model, max_tokens: 8, messages: [{ role: 'user', content: 'hi' }] })
-      });
+      const r = await fetch(base + '/models', { headers: { Authorization: 'Bearer ' + (env.VISION_KEY || '') } });
       const t = await r.text();
-      return json({ ok: true, status: r.status, body: t.slice(0, 400) });
+      let ids = [];
+      try {
+        const j = JSON.parse(t);
+        ids = (j.data || []).map(m => m.id).filter(id => /vl|vision/i.test(id));
+      } catch (e) { /* ignore */ }
+      return json({ ok: true, status: r.status, count: ids.length, ids: ids.slice(0, 40) });
     } catch (e) {
       return json({ ok: false, code: 'FETCH_FAIL', name: String(e && e.name), message: String((e && e.message) || e) }, 500);
     }
