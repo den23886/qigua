@@ -422,7 +422,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=6" />
 </head>
 <body>
 <div class="app">
@@ -2534,11 +2534,13 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
+const XUAN_VER = '6';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
+  const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
   _xScripts[src] = new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = src;
+    s.src = url;
     s.onload = () => resolve();
     s.onerror = () => reject(new Error('资源加载失败：' + src));
     document.head.appendChild(s);
@@ -2547,6 +2549,11 @@ function xLoadScript(src){
 }
 async function xLoadList(list){
   for (const src of list) await xLoadScript(src);
+}
+/* 加载失败后重试（清掉失败缓存） */
+function xReloadScript(src){
+  delete _xScripts[src];
+  return xLoadScript(src);
 }
 
 let xuanCurrent = null;
@@ -2571,9 +2578,13 @@ async function mountXuan(mode){
   xuanCurrent = mode;
   window.XJG.setRoot(host);
   const page = window.XJG.pages && window.XJG.pages[mode];
-  if (page && page.boot){
-    try { page.boot(); } catch (e) { console.error('[xuan] boot failed', mode, e); }
+  if (!page || !page.boot){
+    console.error('[xuan] 模块未就绪', mode, window.XJG && window.XJG.pages);
+    host.insertAdjacentHTML('afterbegin',
+      '<div class="xuan-err">模块未就绪（多半是浏览器缓存了旧脚本），请下拉刷新页面后重试</div>');
+    return;
   }
+  try { page.boot(); } catch (e) { console.error('[xuan] boot failed', mode, e); }
   window.scrollTo({ top:0, behavior:'auto' });
 }
 

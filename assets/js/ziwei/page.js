@@ -38,9 +38,18 @@
   }
 
   function calc() {
-    const inp = readInput();
+    let inp;
+    try {
+      inp = readInput();
+    } catch (e) {
+      toast(e.message || '请先填写出生日期');
+      const d = $('#birthDate');
+      if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!window.iztro || !window.iztro.astro) {
-      toast('排盘组件未加载，请刷新页面');
+      toast('排盘组件未加载，请稍后重试或刷新页面');
+      retryIztro();
       return;
     }
     let a;
@@ -53,8 +62,14 @@
     state.chart = a;
     state.year = inp.year;
     state.mode = 'origin';
-    renderChart();
-    renderPeriod();
+    try {
+      renderChart();
+      renderPeriod();
+    } catch (e) {
+      console.error('[ziwei] render failed', e);
+      toast('排盘渲染失败：' + (e.message || '未知错误'));
+      return;
+    }
     store.set('data_ziwei', { data: state.data, year: state.year, at: Date.now() });
     $('#result').classList.remove('hidden');
     $('#aiBox').innerHTML = '<p style="color:#8a8f99;font-size:13px">点击下方按钮，AI 将结合你的十二宫、主星与四化，给出一份完整解读。</p>';
@@ -151,6 +166,13 @@
 
   function share() {
     window.XJG.capture($('#shareArea'), { filename: '玄机阁-紫微命盘.png' });
+  }
+
+  function retryIztro() {
+    if (typeof window.xReloadScript !== 'function') return;
+    window.xReloadScript('assets/vendor/iztro.min.js')
+      .then(() => { if (window.iztro) toast('排盘组件已就绪，请再点一次'); })
+      .catch(() => { toast('排盘组件下载失败，请检查网络后刷新'); });
   }
 
   function boot() {
