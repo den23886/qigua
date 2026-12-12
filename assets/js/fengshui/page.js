@@ -257,7 +257,7 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function boot() {
     initForm();
     initOverlay();
     bindImage();
@@ -266,5 +266,13 @@
     $('#shareBoardBtn').addEventListener('click', () => {
       window.XJG.capture($('#shareArea'), { filename: '玄机阁-玄空飞星.png' });
     });
-  });
+  }
+
+  window.XJG.pages = window.XJG.pages || {};
+  window.XJG.pages.fengshui = { boot };
+  /* 独立页面自动启动；合并进起个卦时由宿主调用 boot() */
+  if (!window.__XUAN_HOSTED__) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
 })();

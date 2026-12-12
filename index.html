@@ -277,7 +277,7 @@
   .live-line.done.dong b{background:var(--gold);box-shadow:0 0 8px rgba(217,178,106,.5)}
   .foot{text-align:center;font-size:11px;color:#4b5261;margin-top:26px;line-height:1.9;letter-spacing:.06em}
   /* ---------- 模式切换 ---------- */
-  .modes{display:flex;gap:8px;justify-content:center;margin:16px 0 2px}
+  .modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 2px}
   .mode{
     padding:8px 20px;border-radius:999px;font-size:13px;letter-spacing:.12em;cursor:pointer;
     border:1px solid #2b3341;background:rgba(255,255,255,.02);color:var(--dim);transition:.22s;
@@ -287,6 +287,11 @@
     background:linear-gradient(160deg,rgba(217,178,106,.16),rgba(217,178,106,.03));
     box-shadow:0 0 20px -10px rgba(217,178,106,.9);
   }
+  .mode-sep{
+    flex:0 0 100%;display:flex;align-items:center;gap:10px;margin:2px 0;
+    font-size:10px;letter-spacing:.28em;color:#6a7180;text-indent:.28em;
+  }
+  .mode-sep::before,.mode-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,178,106,.22),transparent)}
   /* ---------- 塔罗 ---------- */
   .tarot-table{display:flex;gap:12px;justify-content:center;align-items:center;min-height:176px;margin:6px 0 2px}
   .tcard{
@@ -417,14 +422,14 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="assets/css/xuan.css" />
 </head>
 <body>
 <div class="app">
   <div class="top">
     <div class="gear" id="gearBtn" title="设置" style="display:none">⚙</div>
     <div class="brand" id="brandTitle">起个卦</div>
-    <div class="slogan">心诚则灵 · 一事一卦</div>
-    <div style="margin-top:6px"><a href="xuan.html" style="font-size:12px;color:var(--gold);text-decoration:none;letter-spacing:.12em">紫微 · 面相 · 风水  ›  玄机阁</a></div>
+    <div class="slogan" id="sloganText">心诚则灵 · 一事一卦</div>
   </div>
 
   <div class="modes" id="modes">
@@ -432,13 +437,21 @@
     <button class="mode" data-mode="tarot">塔罗占卜</button>
     <button class="mode" data-mode="qimen">奇门遁甲</button>
     <button class="mode" data-mode="ganzhi">干支起卦</button>
+    <div class="mode-sep"><span>玄机阁</span></div>
+    <button class="mode" data-mode="ziwei">紫微斗数</button>
+    <button class="mode" data-mode="face">面相识人</button>
+    <button class="mode" data-mode="fengshui">玄空风水</button>
+    <button class="mode" data-mode="hecan">三盘合参</button>
   </div>
 
-  <div class="steps">
+  <div class="steps" id="stepsBar">
     <div class="step on" id="st1"><i></i>问 事</div>
     <div class="step" id="st2"><i></i>起 卦</div>
     <div class="step" id="st3"><i></i>解 卦</div>
   </div>
+
+  <!-- 玄机阁四模块的挂载点（同一时刻只挂一个，避免 ID 冲突） -->
+  <div id="xuanHost" class="hidden"></div>
 
   <!-- ============ 第一步：问事 ============ -->
   <section id="step1">
@@ -2491,9 +2504,111 @@ function goTarotStep(n){
 }
 
 let MODE = 'yijing';
+
+/* ================= 玄机阁：紫微 / 面相 / 玄空 / 合参（同页挂载） ================= */
+/* 告诉子模块脚本：不要再自动 boot，由本页挂载后调用 */
+window.__XUAN_HOSTED__ = true;
+const XUAN_MODES = ['ziwei','face','fengshui','hecan'];
+const XUAN_LABEL = {
+  ziwei:'紫微斗数', face:'面相识人', fengshui:'玄空风水', hecan:'三盘合参'
+};
+const XUAN_SLOGAN = {
+  ziwei:'本命十二宫 · 生年四化 · 大限流年',
+  face:'三停五官 · 由相观心',
+  fengshui:'元运坐向 · 九宫飞星',
+  hecan:'三科交叉印证 · 统一解读'
+};
+const XUAN_BASE_SCRIPTS = [
+  'assets/js/core.js',
+  'assets/js/ent.js',
+  'assets/js/ai.js',
+  'assets/js/vip-gate.js',
+  'assets/vendor/html2canvas.min.js',
+  'assets/js/share.js'
+];
+const XUAN_EXTRA_SCRIPTS = {
+  ziwei: ['assets/vendor/iztro.min.js','assets/js/ziwei/chart.js','assets/js/ziwei/prompt.js','assets/js/ziwei/page.js'],
+  face: ['assets/js/face/image.js','assets/js/face/prompt.js','assets/js/face/page.js'],
+  fengshui: ['assets/js/fengshui/xuankong.js','assets/js/fengshui/overlay.js','assets/js/fengshui/prompt.js','assets/js/fengshui/page.js'],
+  hecan: ['assets/js/fengshui/xuankong.js','assets/js/face/prompt.js','assets/js/hecan/prompt.js','assets/js/hecan/page.js']
+};
+
+const _xScripts = {};
+function xLoadScript(src){
+  if (_xScripts[src]) return _xScripts[src];
+  _xScripts[src] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('资源加载失败：' + src));
+    document.head.appendChild(s);
+  });
+  return _xScripts[src];
+}
+async function xLoadList(list){
+  for (const src of list) await xLoadScript(src);
+}
+
+let xuanCurrent = null;
+let xuanToken = 0;
+
+async function mountXuan(mode){
+  const host = $('#xuanHost');
+  const token = ++xuanToken;
+  host.innerHTML = '<div class="xuan-loading">正在载入 · ' + (XUAN_LABEL[mode] || '') + ' …</div>';
+  try {
+    if (!window.XJG) await xLoadList(XUAN_BASE_SCRIPTS);
+    await xLoadList(XUAN_EXTRA_SCRIPTS[mode] || []);
+  } catch (e) {
+    if (token === xuanToken) host.innerHTML = '<div class="xuan-err">' + e.message + '<br>请检查网络后重试</div>';
+    return;
+  }
+  if (token !== xuanToken) return;   // 加载期间已切到别的模块
+  const tpl = document.getElementById('tpl-' + mode);
+  if (!tpl) { host.innerHTML = '<div class="xuan-err">模块缺失</div>'; return; }
+  host.innerHTML = '';
+  host.appendChild(tpl.content.cloneNode(true));
+  xuanCurrent = mode;
+  window.XJG.setRoot(host);
+  const page = window.XJG.pages && window.XJG.pages[mode];
+  if (page && page.boot){
+    try { page.boot(); } catch (e) { console.error('[xuan] boot failed', mode, e); }
+  }
+  window.scrollTo({ top:0, behavior:'auto' });
+}
+
+function unmountXuan(){
+  xuanToken++;                                   // 取消仍在加载中的挂载
+  const host = $('#xuanHost');
+  host.classList.add('hidden');
+  host.innerHTML = '';
+  xuanCurrent = null;
+  if (window.XJG && window.XJG.setRoot) window.XJG.setRoot(null);
+}
+
 function setMode(m){
-  MODE = ['yijing','tarot','qimen','ganzhi'].indexOf(m) >= 0 ? m : 'yijing';
+  const isXuan = XUAN_MODES.indexOf(m) >= 0;
+  MODE = isXuan ? m : (['yijing','tarot','qimen','ganzhi'].indexOf(m) >= 0 ? m : 'yijing');
   $$('#modes .mode').forEach(b => b.classList.toggle('on', b.dataset.mode === MODE));
+
+  if (isXuan){
+    [1,2,3].forEach(i => {
+      $('#step' + i).classList.add('hidden');
+      $('#tstep' + i).classList.add('hidden');
+      $('#qstep' + i).classList.add('hidden');
+      $('#gstep' + i).classList.add('hidden');
+    });
+    $('#stepsBar').classList.add('hidden');
+    $('#xuanHost').classList.remove('hidden');
+    $('#sloganText').textContent = XUAN_SLOGAN[MODE] || '';
+    if (xuanCurrent !== MODE) mountXuan(MODE);
+    window.scrollTo({ top:0, behavior:'smooth' });
+    return;
+  }
+
+  unmountXuan();
+  $('#stepsBar').classList.remove('hidden');
+  $('#sloganText').textContent = '心诚则灵 · 一事一卦';
   [1,2,3].forEach(i => {
     $('#step' + i).classList.add('hidden');
     $('#tstep' + i).classList.add('hidden');
@@ -2513,6 +2628,14 @@ function setMode(m){
   else goStep(1);
   window.scrollTo({ top:0, behavior:'smooth' });
 }
+
+/* 模块内部的「三盘合参 / 去完成」跳转：同页切换 */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-goto]');
+  if (!t) return;
+  e.preventDefault();
+  setMode(t.dataset.goto);
+});
 
 /* ================= 奇门遁甲（时家奇门 · 转盘 · 拆补法） ================= */
 const QM_GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
@@ -3633,6 +3756,14 @@ function init(){
 
 init();
 
+/* 兼容旧链接：index.html?mode=ziwei 或 #ziwei（旧玄机阁各页已合并到本页） */
+(function () {
+  const raw = new URLSearchParams(location.search).get('mode') || (location.hash || '').replace('#', '');
+  if (!raw) return;
+  const m = raw === 'xuan' ? 'ziwei' : raw;
+  if (['yijing','tarot','qimen','ganzhi'].concat(XUAN_MODES).indexOf(m) >= 0) setMode(m);
+})();
+
 /* 支持“添加到主屏幕”（需 http/https 环境，本地文件打开时自动跳过） */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
@@ -3640,5 +3771,331 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 </script>
+
+<!-- ================= 玄机阁 · 页面片段（同页切换时挂载进 #xuanHost） ================= -->
+
+<template id="tpl-ziwei">
+  <div class="topbar"><div class="brand">紫微斗数<small>ZI WEI DOU SHU</small></div></div>
+
+  <div class="card">
+    <h2>输入生辰</h2>
+    <p class="hint">请填写阳历出生日期。闰月由程序自动换算；不确定时辰可选「吉时」对应的中间值，解读会相应趋于概括。</p>
+    <div class="form-row">
+      <label class="field">
+        <span>出生日期（阳历）</span>
+        <input type="date" id="birthDate" value="1995-01-01" max="2026-12-31" />
+      </label>
+      <label class="field">
+        <span>出生时辰</span>
+        <select id="timeIndex">
+          <option value="0">早子时 00:00-00:59</option>
+          <option value="1">丑时 01:00-02:59</option>
+          <option value="2">寅时 03:00-04:59</option>
+          <option value="3">卯时 05:00-06:59</option>
+          <option value="4">辰时 07:00-08:59</option>
+          <option value="5">巳时 09:00-10:59</option>
+          <option value="6" selected>午时 11:00-12:59</option>
+          <option value="7">未时 13:00-14:59</option>
+          <option value="8">申时 15:00-16:59</option>
+          <option value="9">酉时 17:00-18:59</option>
+          <option value="10">戌时 19:00-20:59</option>
+          <option value="11">亥时 21:00-22:59</option>
+          <option value="12">晚子时 23:00-23:59</option>
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="field">
+        <span>性别</span>
+        <div class="seg" id="genderSeg">
+          <button type="button" data-val="男" class="on">男</button>
+          <button type="button" data-val="女">女</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>关注年份（流年）</span>
+        <input type="number" id="yearInput" min="1900" max="2100" value="2026" />
+      </label>
+    </div>
+    <button class="btn" id="calcBtn">开 始 排 盘</button>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="ai-head">
+        <div class="t">命 盘</div>
+        <button class="btn ghost sm no-shot" id="shareBtn" style="width:auto;padding:7px 14px">生成分享图</button>
+      </div>
+      <div class="share-card" id="shareArea">
+        <div class="sc-head">
+          <div class="t">玄 机 阁</div>
+          <div class="s">紫 微 斗 数 · 命 盘</div>
+        </div>
+        <div id="board"></div>
+        <div class="sc-foot">传统文化研究与娱乐参考 · 玄机阁</div>
+      </div>
+      <div class="zw-legend">
+        <span><i>主星</i> 大字</span>
+        <span><i>四化</i> 禄权科忌</span>
+        <span><i>身</i> 身宫</span>
+        <span><i>大限</i> 蓝框</span>
+        <span><i>流年</i> 绿框</span>
+      </div>
+    </div>
+
+    <div class="card" id="periodCard"></div>
+
+    <div class="card">
+      <div class="ai-head">
+        <div class="t"><span class="badge-ai">AI 生成</span> 命盘解读</div>
+      </div>
+      <div class="ai-box" id="aiBox">
+        <p style="color:#8a8f99;font-size:13px">点击下方按钮，AI 将结合你的十二宫、主星与四化，给出一份完整解读。</p>
+      </div>
+      <p class="ai-note" id="aiNote"></p>
+      <button class="btn" id="aiBtn" style="margin-top:10px">AI 解 读 命 盘</button>
+      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+    </div>
+
+    <div class="card hidden" id="chatCard">
+      <h2>继续追问</h2>
+      <p class="hint">可以问事业、财运、感情、某个宫位，或某一年要注意什么。</p>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+
+  <div class="disc">
+    排盘由开源库 iztro 在本地计算，AI 仅负责解读<br />
+    传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据
+  </div>
+</template>
+
+<template id="tpl-face">
+  <div class="topbar"><div class="brand">面相分析<small>FACE READING</small></div></div>
+
+  <div class="card">
+    <h2>上传正脸照片</h2>
+    <p class="hint">建议光线均匀、正面无遮挡、不戴墨镜。照片只用于即时识别，不上传存储，也不会展示给他人。</p>
+    <div class="uploader" id="uploader">
+      <span class="ic">◉</span>
+      <p>点击拍照或从相册选择</p>
+      <input type="file" id="photoFile" accept="image/*" capture="user" />
+    </div>
+    <div id="previewWrap" class="hidden" style="margin-top:14px">
+      <img class="face-preview" id="preview" alt="预览" />
+      <div class="row">
+        <button class="btn ghost sm" id="rechooseBtn" type="button">重新选择</button>
+      </div>
+    </div>
+    <p class="ai-note" id="statusNote"></p>
+  </div>
+
+  <div class="card hidden" id="manualCard">
+    <h2>手动选择五官特征</h2>
+    <p class="hint">照片识别暂不可用，也可以自己选择特征，继续生成面相解读。</p>
+    <div class="manual-grid" id="manualGrid"></div>
+    <button class="btn" id="manualBtn" style="margin-top:12px">用所选特征解读</button>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="ai-head">
+        <div class="t">面相特征</div>
+        <button class="btn ghost sm no-shot" id="shareBtn" style="width:auto;padding:7px 14px">生成分享图</button>
+      </div>
+      <div class="share-card" id="shareArea">
+        <div class="sc-head">
+          <div class="t">玄 机 阁</div>
+          <div class="s">面 相 特 征</div>
+        </div>
+        <img class="face-preview" id="sharePhoto" alt="" style="margin-bottom:14px" />
+        <div class="feat-grid" id="featGrid"></div>
+        <div class="sc-foot">传统文化研究与娱乐参考 · 玄机阁</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ai-head">
+        <div class="t"><span class="badge-ai">AI 生成</span> 面相解读</div>
+      </div>
+      <div class="ai-box" id="aiBox">
+        <p style="color:#8a8f99;font-size:13px">正在等待特征数据…</p>
+      </div>
+      <p class="ai-note" id="aiNote"></p>
+      <button class="btn" id="aiBtn" style="margin-top:10px">重 新 解 读</button>
+      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+    </div>
+
+    <div class="card hidden" id="chatCard">
+      <h2>继续追问</h2>
+      <p class="hint">可以问性格倾向、适合的相处方式，或某个面部特征具体代表什么。</p>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+
+  <div class="disc">
+    面相识别使用视觉大模型，照片不会在服务端落盘保存<br />
+    面相仅供传统文化研究与娱乐参考，不做医疗、健康、身份或性格定论
+  </div>
+</template>
+
+<template id="tpl-fengshui">
+  <div class="topbar"><div class="brand">玄空风水<small>XUAN KONG FENG SHUI</small></div></div>
+
+  <div class="card">
+    <h2>房屋定盘</h2>
+    <p class="hint">玄空飞星按「元运 + 坐向」起盘。请填写建造（入伙）年份并选择坐山，向首自动取对宫。</p>
+    <div class="form-row">
+      <label class="field">
+        <span>建造 / 入伙年份</span>
+        <input type="number" id="buildYear" min="1864" max="2100" value="2020" />
+      </label>
+      <label class="field">
+        <span>当前元运</span>
+        <input type="text" id="yunHint" value="" readonly style="color:#d9b26a" />
+      </label>
+    </div>
+    <label class="field">
+      <span>坐山（向首自动取对宫）</span>
+      <select id="sitSelect"></select>
+    </label>
+    <div class="chips" id="quickSits"></div>
+    <label class="field" style="margin-top:14px">
+      <span>楼层 / 补充说明（可选，帮助 AI 给出更具体的建议）</span>
+      <textarea id="extraInfo" placeholder="例如：12 层，三室两厅，大门朝东，主卧在西南"></textarea>
+    </label>
+    <button class="btn" id="calcBtn">排 飞 星 盘</button>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="ai-head">
+        <div class="t">飞 星 盘</div>
+        <button class="btn ghost sm no-shot" id="shareBoardBtn" style="width:auto;padding:7px 14px">生成分享图</button>
+      </div>
+      <div class="share-card" id="shareArea">
+        <div class="sc-head">
+          <div class="t">玄 机 阁</div>
+          <div class="s" id="shareSub">玄 空 飞 星</div>
+        </div>
+        <div id="fwBoard"></div>
+        <div class="sc-foot">沈氏玄空 · 下卦 · 传统文化研究参考</div>
+      </div>
+      <div class="zw-legend">
+        <span><i>运</i> 当运盘</span>
+        <span><i>山</i> 山星（人丁）</span>
+        <span><i>向</i> 向星（财禄）</span>
+        <span><i>金框</i> 双星会坐 / 会向</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>户型图叠加</h2>
+      <p class="hint">上传户型图，把九宫格拖到房屋正中并旋转对齐。九宫默认「上南下北」，若你的户型图是「上北下南」，请把旋转调到 180°。</p>
+      <div class="uploader" id="uploader">
+        <span class="ic">⌗</span>
+        <p>点击上传户型图（JPG / PNG）</p>
+        <input type="file" id="planFile" accept="image/*" />
+      </div>
+      <div class="fs-stage" id="fsStage" style="margin-top:12px;display:none">
+        <img alt="" />
+      </div>
+      <div id="fsTools" class="hidden">
+        <div class="fs-tools">
+          <button type="button" data-rot="0">0°</button>
+          <button type="button" data-rot="90">90°</button>
+          <button type="button" data-rot="180">180°</button>
+          <button type="button" data-rot="270">270°</button>
+          <button type="button" data-rot="-1">-1°</button>
+          <button type="button" data-rot="1">+1°</button>
+          <button type="button" id="fsCenter">居中</button>
+          <button type="button" id="fsLock">锁定</button>
+          <button type="button" id="fsReset">重置</button>
+        </div>
+        <div class="fs-slider">
+          <span>大小</span>
+          <input type="range" id="fsScale" min="25" max="160" value="72" />
+        </div>
+        <div class="fs-slider">
+          <span>透明度</span>
+          <input type="range" id="fsOpacity" min="20" max="100" value="85" />
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" id="sharePlanBtn" type="button">分享户型图</button>
+          <button class="btn ghost sm" id="removePlanBtn" type="button">移除图片</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ai-head">
+        <div class="t"><span class="badge-ai">AI 生成</span> 风水解读</div>
+      </div>
+      <div class="ai-box" id="aiBox">
+        <p style="color:#8a8f99;font-size:13px">点击下方按钮，AI 将结合元运、坐向与九宫飞星，给出逐宫解读与布置建议。</p>
+      </div>
+      <p class="ai-note" id="aiNote"></p>
+      <button class="btn" id="aiBtn" style="margin-top:10px">AI 解 读 宅 盘</button>
+      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+    </div>
+
+    <div class="card hidden" id="chatCard">
+      <h2>继续追问</h2>
+      <p class="hint">可以问某个房间怎么布置、某个方位适合做什么、今年要注意什么。</p>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+
+  <div class="disc">
+    飞星由本地算法按沈氏玄空下卦计算，不含替卦；五黄入中按寄坤处理<br />
+    风水仅供居住舒适度参考，不替代专业设计与结构安全规范
+  </div>
+</template>
+
+<template id="tpl-hecan">
+  <div class="topbar"><div class="brand">三盘合参<small>紫微 · 面相 · 玄空</small></div></div>
+
+  <div class="card">
+    <h2>三盘状态</h2>
+    <p class="hint" id="missNote">正在读取本机已完成的排盘…</p>
+    <div class="hc-list" id="statusList"></div>
+    <button class="btn" id="hecanBtn" style="margin-top:16px" disabled>开始合参</button>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="share-card" id="shareArea">
+      <div class="sc-head">
+        <div class="t">三 盘 合 参</div>
+        <div class="s">紫微 · 面相 · 玄空</div>
+      </div>
+      <div class="hc-sum">
+        <div><b>紫微</b><span id="sumZw">—</span></div>
+        <div><b>面相</b><span id="sumFace">—</span></div>
+        <div><b>玄空</b><span id="sumFs">—</span></div>
+      </div>
+      <div class="ai-head">
+        <span class="t">交 叉 印 证</span>
+        <span class="badge-ai no-shot">AI</span>
+      </div>
+      <div class="ai-box" id="aiBox"></div>
+      <p class="ai-note no-shot" id="aiNote"></p>
+      <div class="sc-foot">玄机阁 · 三盘合参 · 内容由 AI 生成，仅供传统文化参考</div>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost sm no-shot" id="shareBtn">保存长图</button>
+    </div>
+
+    <div class="card chat hidden" id="chatCard">
+      <div class="ai-head"><span class="t">继续追问</span></div>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+
+  <div class="disc">
+    本页内容为传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据。<br />
+    三科结论不一致时以哪一科为主，仅代表本次提示词的取舍逻辑，并非客观定论。
+  </div>
+</template>
 </body>
 </html>

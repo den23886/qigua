@@ -2,8 +2,12 @@
 (function (global) {
   'use strict';
 
-  const $ = (sel, root) => (root || document).querySelector(sel);
-  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  /* 查询根节点：合并进起个卦后由宿主设为 #xuanHost，避免与起卦页同名 ID 串台 */
+  let ROOT = document;
+  function setRoot(el) { ROOT = el || document; }
+
+  const $ = (sel, root) => (root || ROOT).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || ROOT).querySelectorAll(sel));
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -13,7 +17,7 @@
 
   let toastTimer = null;
   function toast(msg) {
-    let el = $('#toast');
+    let el = document.getElementById('toast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'toast';
@@ -113,6 +117,6 @@
 
   global.XJG = {
     $, $$, esc, toast, store, compressImage, fileToDataURL,
-    downloadDataURL, todayStr, pad, bindSeg, segVal
+    downloadDataURL, todayStr, pad, bindSeg, segVal, setRoot
   };
 })(window);

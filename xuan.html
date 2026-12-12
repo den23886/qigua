@@ -2,92 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#0d1015" />
-<link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black" />
-<title>玄机阁 · 紫微 面相 玄空</title>
-<link rel="stylesheet" href="assets/css/base.css" />
+<title>玄机阁 · 起个卦</title>
+<link rel="canonical" href="index.html" />
+<meta http-equiv="refresh" content="0;url=index.html" />
+<script>location.replace('index.html#xuan');</script>
 </head>
-<body>
-<div class="app">
-  <div class="topbar">
-    <a class="back" href="index.html">← 回起个卦</a>
-    <div class="brand">玄机阁<small>XUAN JI GE</small></div>
-    <span style="width:64px"></span>
-  </div>
-
-  <div class="hero">
-    <div class="logo">玄机阁</div>
-    <div class="sub">紫 微 · 面 相 · 玄 空</div>
-  </div>
-
-  <div class="modules">
-    <a class="module" href="ziwei.html">
-      <span class="tag">排盘</span>
-      <span class="ic">☯</span>
-      <h3>紫微斗数</h3>
-      <p>本命十二宫、生年四化、大限流年，一次排齐，AI 逐盘解读。</p>
-    </a>
-    <a class="module" href="face.html">
-      <span class="tag">看相</span>
-      <span class="ic">◉</span>
-      <h3>面相</h3>
-      <p>上传正脸照片，识别三停五官，生成面相分析与建议。</p>
-    </a>
-    <a class="module" href="fengshui.html">
-      <span class="tag">风水</span>
-      <span class="ic">⌘</span>
-      <h3>玄空风水</h3>
-      <p>上传户型图，定元运与坐向，飞星九宫叠加，逐宫解读。</p>
-    </a>
-  </div>
-
-  <a class="module" href="hecan.html" style="margin-top:12px;border-color:rgba(217,178,106,.34)">
-    <span class="tag">合参</span>
-    <span class="ic">✳</span>
-    <h3>三盘合参</h3>
-    <p>把紫微命格、面相特征与住宅飞星放在一起交叉印证，给出一份统一解读。<span class="vip-only">（会员）</span></p>
-  </a>
-
-  <div class="card" style="margin-top:22px" id="vipCard"></div>
-
-  <div class="card" style="margin-top:12px">
-    <h2>关于玄机阁</h2>
-    <p class="hint" style="margin-bottom:0">
-      三套体系各自独立，也可在「三盘合参」中交叉印证。排盘与飞星均在本地计算，AI 仅负责解读；
-      照片只用于即时分析，不做保存。排盘与特征识别结果免费查看，AI 深度解读与三盘合参为会员权益。
-    </p>
-  </div>
-
-  <div class="home-foot">
-    传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据<br />
-    AI 生成内容仅供参考 · 请理性看待
-  </div>
-</div>
-
-<script src="assets/js/core.js"></script>
-<script src="assets/js/ent.js"></script>
-<script>
-  (function () {
-    var card = document.getElementById('vipCard');
-    var t = (window.Ent && window.Ent.vipStatusText) ? window.Ent.vipStatusText() : '';
-    if (t) {
-      card.innerHTML = '<h2>会员状态</h2><p class="hint" style="color:#7fd49a;margin:0">' + t +
-        '，起个卦与玄机阁全部功能已解锁。</p>';
-    } else {
-      card.innerHTML =
-        '<h2>会员权益</h2>' +
-        '<p class="hint" style="margin:0 0 10px">解锁 AI 深度解读、多轮追问与三盘合参，起个卦会员在此通用。9.9/月 · 25/季 · 89/年</p>' +
-        '<div class="row"><a class="btn gold sm" href="https://afdian.com/a/qigua-tool" target="_blank" rel="noopener" style="text-decoration:none">去爱发电订阅会员</a></div>' +
-        '<p class="hint" style="margin-top:10px">已购买的用户可在任意功能页点「我有激活码」粘贴开通。</p>';
-    }
-  })();
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-  }
-</script>
+<body style="background:#0d1015;color:#d9b26a;font-family:-apple-system,'PingFang SC',sans-serif;text-align:center;padding:60px 20px;font-size:14px">
+玄机阁已并入「起个卦」首页…<br /><a href="index.html" style="color:#f0d9a6">如果没有自动跳转，点这里</a>
 </body>
 </html>

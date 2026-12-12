@@ -19,6 +19,7 @@
     };
 
     function render() {
+      if (!stage.isConnected) return;   // 视图已被卸载，忽略残留的 resize 回调
       const s = state.grid;
       const rect = stage.getBoundingClientRect();
       const size = Math.max(40, rect.width * s.scale);

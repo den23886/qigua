@@ -2,108 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#0d1015" />
-<link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="玄机阁" />
-<title>面相分析 · 玄机阁</title>
-<link rel="stylesheet" href="assets/css/base.css" />
-<link rel="stylesheet" href="assets/css/chart.css" />
-<style>
-  .face-preview{display:block;width:100%;max-width:320px;margin:0 auto;border-radius:14px;border:1px solid #28303e}
-  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  @media(max-width:420px){.feat-grid{grid-template-columns:1fr}}
-  .feat-item{background:#0b0e13;border:1px solid #212836;border-radius:10px;padding:9px 12px;font-size:13px}
-  .feat-item .k{color:var(--dim);font-size:11px;display:block}
-  .feat-item .v{color:var(--gold-2)}
-  .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media(max-width:420px){.manual-grid{grid-template-columns:1fr}}
-</style>
+<title>面相识人 · 起个卦</title>
+<link rel="canonical" href="index.html?mode=face" />
+<meta http-equiv="refresh" content="0;url=index.html?mode=face" />
+<script>location.replace('index.html?mode=face');</script>
 </head>
-<body>
-<div class="app">
-  <div class="topbar">
-    <a class="back" href="xuan.html">← 返回</a>
-    <div class="brand">面相分析<small>FACE READING</small></div>
-    <span style="width:58px"></span>
-  </div>
-
-  <div class="card">
-    <h2>上传正脸照片</h2>
-    <p class="hint">建议光线均匀、正面无遮挡、不戴墨镜。照片只用于即时识别，不上传存储，也不会展示给他人。</p>
-    <div class="uploader" id="uploader">
-      <span class="ic">◉</span>
-      <p>点击拍照或从相册选择</p>
-      <input type="file" id="photoFile" accept="image/*" capture="user" />
-    </div>
-    <div id="previewWrap" class="hidden" style="margin-top:14px">
-      <img class="face-preview" id="preview" alt="预览" />
-      <div class="row">
-        <button class="btn ghost sm" id="rechooseBtn" type="button">重新选择</button>
-      </div>
-    </div>
-    <p class="ai-note" id="statusNote"></p>
-  </div>
-
-  <div class="card hidden" id="manualCard">
-    <h2>手动选择五官特征</h2>
-    <p class="hint">照片识别暂不可用，也可以自己选择特征，继续生成面相解读。</p>
-    <div class="manual-grid" id="manualGrid"></div>
-    <button class="btn" id="manualBtn" style="margin-top:12px">用所选特征解读</button>
-  </div>
-
-  <section id="result" class="hidden">
-    <div class="card">
-      <div class="ai-head">
-        <div class="t">面相特征</div>
-        <button class="btn ghost sm no-shot" id="shareBtn" style="width:auto;padding:7px 14px">生成分享图</button>
-      </div>
-      <div class="share-card" id="shareArea">
-        <div class="sc-head">
-          <div class="t">玄 机 阁</div>
-          <div class="s">面 相 特 征</div>
-        </div>
-        <img class="face-preview" id="sharePhoto" alt="" style="margin-bottom:14px" />
-        <div class="feat-grid" id="featGrid"></div>
-        <div class="sc-foot">传统文化研究与娱乐参考 · 玄机阁</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ai-head">
-        <div class="t"><span class="badge-ai">AI 生成</span> 面相解读</div>
-      </div>
-      <div class="ai-box" id="aiBox">
-        <p style="color:#8a8f99;font-size:13px">正在等待特征数据…</p>
-      </div>
-      <p class="ai-note" id="aiNote"></p>
-      <button class="btn" id="aiBtn" style="margin-top:10px">重 新 解 读</button>
-      <a class="btn ghost sm" href="hecan.html" style="margin-top:8px">三盘合参 · 综合解读 →</a>
-    </div>
-
-    <div class="card hidden" id="chatCard">
-      <h2>继续追问</h2>
-      <p class="hint">可以问性格倾向、适合的相处方式，或某个面部特征具体代表什么。</p>
-      <div id="chatBox"></div>
-    </div>
-  </section>
-
-  <div class="disc">
-    面相识别使用视觉大模型，照片不会在服务端落盘保存<br />
-    面相仅供传统文化研究与娱乐参考，不做医疗、健康、身份或性格定论
-  </div>
-</div>
-
-<script src="assets/js/core.js"></script>
-<script src="assets/js/ent.js"></script>
-<script src="assets/js/ai.js"></script>
-<script src="assets/js/vip-gate.js"></script>
-<script src="assets/vendor/html2canvas.min.js"></script>
-<script src="assets/js/share.js"></script>
-<script src="assets/js/face/image.js"></script>
-<script src="assets/js/face/prompt.js"></script>
-<script src="assets/js/face/page.js"></script>
+<body style="background:#0d1015;color:#d9b26a;font-family:-apple-system,'PingFang SC',sans-serif;text-align:center;padding:60px 20px;font-size:14px">
+正在打开「面相识人」…<br /><a href="index.html?mode=face" style="color:#f0d9a6">如果没有自动跳转，点这里</a>
 </body>
 </html>

@@ -153,10 +153,18 @@
     window.XJG.capture($('#shareArea'), { filename: '玄机阁-紫微命盘.png' });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function boot() {
     initForm();
     $('#calcBtn').addEventListener('click', calc);
     $('#aiBtn').addEventListener('click', runAI);
     $('#shareBtn').addEventListener('click', share);
-  });
+  }
+
+  window.XJG.pages = window.XJG.pages || {};
+  window.XJG.pages.ziwei = { boot };
+  /* 独立页面自动启动；合并进起个卦时由宿主调用 boot() */
+  if (!window.__XUAN_HOSTED__) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
 })();

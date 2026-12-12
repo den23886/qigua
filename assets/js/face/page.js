@@ -127,7 +127,7 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function boot() {
     initManual();
 
     $('#uploader').addEventListener('click', () => $('#photoFile').click());
@@ -156,5 +156,13 @@
     $('#shareBtn').addEventListener('click', () => {
       window.XJG.capture($('#shareArea'), { filename: '玄机阁-面相特征.png' });
     });
-  });
+  }
+
+  window.XJG.pages = window.XJG.pages || {};
+  window.XJG.pages.face = { boot };
+  /* 独立页面自动启动；合并进起个卦时由宿主调用 boot() */
+  if (!window.__XUAN_HOSTED__) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
 })();

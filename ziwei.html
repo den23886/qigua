@@ -2,126 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#0d1015" />
-<link rel="icon" href="icon-192.png" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="玄机阁" />
-<title>紫微斗数排盘 · 玄机阁</title>
-<link rel="stylesheet" href="assets/css/base.css" />
-<link rel="stylesheet" href="assets/css/chart.css" />
+<title>紫微斗数 · 起个卦</title>
+<link rel="canonical" href="index.html?mode=ziwei" />
+<meta http-equiv="refresh" content="0;url=index.html?mode=ziwei" />
+<script>location.replace('index.html?mode=ziwei');</script>
 </head>
-<body>
-<div class="app">
-  <div class="topbar">
-    <a class="back" href="xuan.html">← 返回</a>
-    <div class="brand">紫微斗数<small>ZI WEI DOU SHU</small></div>
-    <span style="width:58px"></span>
-  </div>
-
-  <div class="card">
-    <h2>输入生辰</h2>
-    <p class="hint">请填写阳历出生日期。闰月由程序自动换算；不确定时辰可选「吉时」对应的中间值，解读会相应趋于概括。</p>
-    <div class="form-row">
-      <label class="field">
-        <span>出生日期（阳历）</span>
-        <input type="date" id="birthDate" value="1995-01-01" max="2026-12-31" />
-      </label>
-      <label class="field">
-        <span>出生时辰</span>
-        <select id="timeIndex">
-          <option value="0">早子时 00:00-00:59</option>
-          <option value="1">丑时 01:00-02:59</option>
-          <option value="2">寅时 03:00-04:59</option>
-          <option value="3">卯时 05:00-06:59</option>
-          <option value="4">辰时 07:00-08:59</option>
-          <option value="5">巳时 09:00-10:59</option>
-          <option value="6" selected>午时 11:00-12:59</option>
-          <option value="7">未时 13:00-14:59</option>
-          <option value="8">申时 15:00-16:59</option>
-          <option value="9">酉时 17:00-18:59</option>
-          <option value="10">戌时 19:00-20:59</option>
-          <option value="11">亥时 21:00-22:59</option>
-          <option value="12">晚子时 23:00-23:59</option>
-        </select>
-      </label>
-    </div>
-    <div class="form-row">
-      <label class="field">
-        <span>性别</span>
-        <div class="seg" id="genderSeg">
-          <button type="button" data-val="男" class="on">男</button>
-          <button type="button" data-val="女">女</button>
-        </div>
-      </label>
-      <label class="field">
-        <span>关注年份（流年）</span>
-        <input type="number" id="yearInput" min="1900" max="2100" value="2026" />
-      </label>
-    </div>
-    <button class="btn" id="calcBtn">开 始 排 盘</button>
-  </div>
-
-  <section id="result" class="hidden">
-    <div class="card">
-      <div class="ai-head">
-        <div class="t">命 盘</div>
-        <button class="btn ghost sm no-shot" id="shareBtn" style="width:auto;padding:7px 14px">生成分享图</button>
-      </div>
-      <div class="share-card" id="shareArea">
-        <div class="sc-head">
-          <div class="t">玄 机 阁</div>
-          <div class="s">紫 微 斗 数 · 命 盘</div>
-        </div>
-        <div id="board"></div>
-        <div class="sc-foot">传统文化研究与娱乐参考 · 玄机阁</div>
-      </div>
-      <div class="zw-legend">
-        <span><i>主星</i> 大字</span>
-        <span><i>四化</i> 禄权科忌</span>
-        <span><i>身</i> 身宫</span>
-        <span><i>大限</i> 蓝框</span>
-        <span><i>流年</i> 绿框</span>
-      </div>
-    </div>
-
-    <div class="card" id="periodCard"></div>
-
-    <div class="card">
-      <div class="ai-head">
-        <div class="t"><span class="badge-ai">AI 生成</span> 命盘解读</div>
-      </div>
-      <div class="ai-box" id="aiBox">
-        <p style="color:#8a8f99;font-size:13px">点击下方按钮，AI 将结合你的十二宫、主星与四化，给出一份完整解读。</p>
-      </div>
-      <p class="ai-note" id="aiNote"></p>
-      <button class="btn" id="aiBtn" style="margin-top:10px">AI 解 读 命 盘</button>
-      <a class="btn ghost sm" href="hecan.html" style="margin-top:8px">三盘合参 · 综合解读 →</a>
-    </div>
-
-    <div class="card hidden" id="chatCard">
-      <h2>继续追问</h2>
-      <p class="hint">可以问事业、财运、感情、某个宫位，或某一年要注意什么。</p>
-      <div id="chatBox"></div>
-    </div>
-  </section>
-
-  <div class="disc">
-    排盘由开源库 iztro 在本地计算，AI 仅负责解读<br />
-    传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据
-  </div>
-</div>
-
-<script src="assets/vendor/iztro.min.js"></script>
-<script src="assets/js/core.js"></script>
-<script src="assets/js/ent.js"></script>
-<script src="assets/js/ai.js"></script>
-<script src="assets/js/vip-gate.js"></script>
-<script src="assets/vendor/html2canvas.min.js"></script>
-<script src="assets/js/share.js"></script>
-<script src="assets/js/ziwei/chart.js"></script>
-<script src="assets/js/ziwei/prompt.js"></script>
-<script src="assets/js/ziwei/page.js"></script>
+<body style="background:#0d1015;color:#d9b26a;font-family:-apple-system,'PingFang SC',sans-serif;text-align:center;padding:60px 20px;font-size:14px">
+正在打开「紫微斗数」…<br /><a href="index.html?mode=ziwei" style="color:#f0d9a6">如果没有自动跳转，点这里</a>
 </body>
 </html>

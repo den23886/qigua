@@ -1,0 +1,426 @@
+/* 玄机阁 · 合并进起个卦后的作用域样式，由 base.css + chart.css 加 #xuanHost 前缀生成 */
+/* 玄机阁 · 共享主题 */
+#xuanHost{
+  --ink:#0d1015;
+  --ink2:#141922;
+  --panel:#171d27;
+  --line:rgba(217,178,106,.16);
+  --gold:#d9b26a;
+  --gold-2:#f0d9a6;
+  --text:#e9e4d9;
+  --dim:#8a8f99;
+  --red:#c9605a;
+  --green:#6fae8b;
+  --blue:#6a9ec9;
+  --radius:16px;
+}
+
+
+
+
+#xuanHost a{color:var(--gold-2);text-decoration:none}
+
+
+/* 顶部 */
+#xuanHost .topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 0 8px;
+}
+#xuanHost .topbar .brand{
+  font-family:"Songti SC","STSong","KaiTi","Kaiti SC",serif;
+  font-size:24px;letter-spacing:.22em;text-indent:.22em;color:var(--gold-2);
+  text-shadow:0 0 24px rgba(217,178,106,.28);flex:1;
+}
+#xuanHost .topbar .brand small{display:block;font-size:10px;letter-spacing:.3em;color:var(--dim);text-shadow:none;margin-top:2px}
+#xuanHost .back{
+  font-size:13px;color:var(--dim);border:1px solid #2b3341;border-radius:999px;
+  padding:6px 14px;transition:.2s;white-space:nowrap;
+}
+#xuanHost .back:hover{color:var(--gold-2);border-color:rgba(217,178,106,.5)}
+
+/* 首页 */
+#xuanHost .hero{text-align:center;padding:34px 0 8px}
+#xuanHost .hero .logo{
+  font-family:"Songti SC","STSong","KaiTi","Kaiti SC",serif;
+  font-size:38px;letter-spacing:.3em;text-indent:.3em;color:var(--gold-2);
+  text-shadow:0 0 30px rgba(217,178,106,.3);
+}
+#xuanHost .hero .logo::before,#xuanHost .hero .logo::after{content:"❖";font-size:12px;color:var(--gold);opacity:.55;margin:0 12px;vertical-align:middle}
+#xuanHost .hero .sub{margin-top:8px;font-size:12px;letter-spacing:.28em;color:var(--dim)}
+#xuanHost .modules{display:grid;gap:14px;margin-top:24px}
+@media(min-width:680px){#xuanHost .modules{grid-template-columns:1fr 1fr 1fr}}
+#xuanHost .module{
+  display:block;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+  border:1px solid var(--line);border-radius:18px;padding:20px 18px;
+  transition:.25s;animation:fadeUp .5s ease both;
+}
+#xuanHost .module:hover{transform:translateY(-3px);border-color:rgba(217,178,106,.45);box-shadow:0 18px 40px -22px rgba(217,178,106,.8)}
+#xuanHost .module .ic{font-size:26px;color:var(--gold);display:block;margin-bottom:8px}
+#xuanHost .module h3{margin:0 0 4px;font-size:17px;color:var(--gold-2);font-family:"Songti SC","STSong",serif;letter-spacing:.1em}
+#xuanHost .module p{margin:0;font-size:12px;color:var(--dim);line-height:1.65}
+#xuanHost .module .tag{
+  position:absolute;top:14px;right:14px;font-size:10px;color:var(--gold);
+  border:1px solid rgba(217,178,106,.3);border-radius:999px;padding:2px 8px;letter-spacing:.08em;
+}
+#xuanHost .home-foot{text-align:center;font-size:11px;color:#5c6270;line-height:1.8;margin-top:26px}
+
+/* 卡片 */
+#xuanHost .card{
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;backdrop-filter:blur(6px);
+  animation:fadeUp .45s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#xuanHost .card h2{
+  margin:0 0 4px;font-size:16px;font-weight:600;color:var(--gold-2);
+  font-family:"Songti SC","STSong",serif;letter-spacing:.06em;
+}
+#xuanHost .card .hint{font-size:12px;color:var(--dim);margin:0 0 12px;line-height:1.6}
+#xuanHost .section-title{font-size:13px;color:var(--gold);letter-spacing:.14em;margin:18px 0 10px}
+
+/* 表单 */
+#xuanHost label.field{display:block;margin-bottom:12px}
+#xuanHost label.field>span{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:.06em}
+#xuanHost input[type=text],#xuanHost input[type=number],#xuanHost input[type=date],#xuanHost select,#xuanHost textarea{
+  width:100%;background:#0b0e13;border:1px solid #28303e;border-radius:12px;
+  color:var(--text);font-size:14px;padding:12px 14px;font-family:inherit;
+  outline:none;transition:.2s;appearance:none;
+}
+#xuanHost textarea{min-height:88px;resize:vertical;line-height:1.7}
+#xuanHost input:focus,#xuanHost select:focus,#xuanHost textarea:focus{border-color:rgba(217,178,106,.55);box-shadow:0 0 0 3px rgba(217,178,106,.09)}
+#xuanHost ::placeholder{color:#4e5563}
+#xuanHost .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){#xuanHost .form-row{grid-template-columns:1fr}}
+
+/* 分段控件 */
+#xuanHost .seg{display:flex;background:#0b0e13;border:1px solid #28303e;border-radius:12px;padding:3px;gap:3px}
+#xuanHost .seg button{
+  flex:1;border:none;background:transparent;color:var(--dim);font-family:inherit;
+  font-size:13px;padding:9px 6px;border-radius:9px;cursor:pointer;transition:.2s;
+}
+#xuanHost .seg button.on{background:linear-gradient(135deg,rgba(217,178,106,.22),rgba(217,178,106,.08));color:var(--gold-2)}
+
+/* 按钮 */
+#xuanHost .btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:14px;border-radius:13px;border:none;cursor:pointer;
+  font-size:15px;font-weight:600;letter-spacing:.12em;font-family:inherit;
+  background:linear-gradient(135deg,#e6c98a,#cba45e);color:#221a0b;
+  box-shadow:0 8px 24px -8px rgba(217,178,106,.55);
+  transition:transform .12s,opacity .2s;
+}
+#xuanHost .btn:active{transform:scale(.985)}
+#xuanHost a.btn{text-decoration:none}
+#xuanHost .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#xuanHost .btn.ghost{
+  background:transparent;color:var(--gold-2);border:1px solid rgba(217,178,106,.35);
+  box-shadow:none;font-weight:500;
+}
+#xuanHost .btn.sm{padding:10px;font-size:13px;letter-spacing:.08em}
+#xuanHost .btn.gray{background:#1b222d;color:var(--text);box-shadow:none;border:1px solid #2b3341}
+#xuanHost .row{display:flex;gap:10px;margin-top:12px}
+#xuanHost .row .btn{margin:0}
+#xuanHost .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#xuanHost .chip{
+  font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid #2b3341;color:#a9b0bd;background:rgba(255,255,255,.02);transition:.2s;
+}
+#xuanHost .chip:hover,#xuanHost .chip.on{border-color:rgba(217,178,106,.5);color:var(--gold-2);background:rgba(217,178,106,.08)}
+
+/* AI 结果 */
+#xuanHost .ai-box{
+  font-size:14px;line-height:1.9;color:#ddd8cc;
+  background:#0b0e13;border:1px solid #232b38;border-radius:14px;padding:16px;
+  max-height:640px;overflow:auto;word-break:break-word;
+}
+#xuanHost .ai-box h1,#xuanHost .ai-box h2,#xuanHost .ai-box h3{font-size:15px;color:var(--gold-2);margin:14px 0 6px;font-family:"Songti SC","STSong",serif}
+#xuanHost .ai-box p{margin:0 0 10px}
+#xuanHost .ai-box ul,#xuanHost .ai-box ol{margin:0 0 10px;padding-left:20px}
+#xuanHost .ai-box li{margin:2px 0}
+#xuanHost .ai-box strong{color:var(--gold-2)}
+#xuanHost .ai-box blockquote{border-left:2px solid var(--gold);margin:8px 0;padding:2px 0 2px 12px;color:var(--dim)}
+#xuanHost .cursor{display:inline-block;width:7px;height:15px;background:var(--gold);vertical-align:-2px;animation:blink .9s infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+#xuanHost .thinking{color:var(--dim);font-size:13px;letter-spacing:.1em}
+#xuanHost .thinking span{animation:dots 1.2s infinite}
+#xuanHost .thinking span:nth-child(2){animation-delay:.2s}
+#xuanHost .thinking span:nth-child(3){animation-delay:.4s}
+@keyframes dots{0%,100%{opacity:.2}50%{opacity:1}}
+#xuanHost .ai-note{font-size:11px;color:#5c6270;margin-top:8px}
+#xuanHost .ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#xuanHost .ai-head .t{font-size:13px;color:var(--gold);letter-spacing:.1em}
+#xuanHost .badge-ai{font-size:10px;color:#221a0b;background:var(--gold);border-radius:4px;padding:1px 6px;letter-spacing:.08em}
+
+/* 多轮对话 */
+#xuanHost .chat{margin-top:14px}
+#xuanHost .chat-msgs{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:4px}
+#xuanHost .chat-msg{display:flex;gap:8px;align-items:flex-start}
+#xuanHost .chat-msg .avatar{
+  flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;background:#202836;color:var(--gold);border:1px solid rgba(217,178,106,.3);
+}
+#xuanHost .chat-msg.user .avatar{background:#26211a;color:var(--gold-2)}
+#xuanHost .chat-msg .body{
+  flex:1;min-width:0;font-size:13px;line-height:1.8;padding:9px 12px;border-radius:10px;
+  background:#0f141b;border:1px solid #222a36;
+}
+#xuanHost .chat-msg.user .body{background:rgba(217,178,106,.07);border-color:rgba(217,178,106,.2)}
+#xuanHost .chat-input{display:flex;gap:8px;margin-top:10px}
+#xuanHost .chat-input input{flex:1;min-width:0}
+#xuanHost .chat-input .btn{width:auto;padding:0 18px;flex:0 0 auto;letter-spacing:.06em}
+
+/* 通用提示 */
+#xuanHost .disc{
+  font-size:11px;color:#5c6270;line-height:1.8;text-align:center;
+  border-top:1px solid rgba(255,255,255,.05);margin-top:24px;padding-top:16px;
+}
+#xuanHost .toast{
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);
+  background:rgba(24,30,40,.96);color:var(--gold-2);border:1px solid rgba(217,178,106,.3);
+  border-radius:999px;padding:9px 20px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.3s;z-index:9999;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+}
+#xuanHost .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 上传 */
+#xuanHost .uploader{
+  border:1px dashed #334052;border-radius:14px;padding:26px 16px;text-align:center;
+  cursor:pointer;transition:.2s;background:rgba(255,255,255,.015);
+}
+#xuanHost .uploader:hover{border-color:rgba(217,178,106,.5);background:rgba(217,178,106,.04)}
+#xuanHost .uploader .ic{font-size:26px;color:var(--gold);display:block;margin-bottom:6px}
+#xuanHost .uploader p{margin:0;font-size:13px;color:var(--dim)}
+#xuanHost .uploader input{display:none}
+
+/* 结果表格 */
+#xuanHost .result-list{display:grid;gap:8px}
+#xuanHost .result-item{
+  display:flex;gap:10px;font-size:13px;padding:9px 12px;border-radius:10px;
+  background:#0b0e13;border:1px solid #212836;
+}
+#xuanHost .result-item .k{flex:0 0 82px;color:var(--dim);font-size:12px}
+#xuanHost .result-item .v{flex:1;color:var(--text)}
+
+/* 玄机阁 · 盘面样式 */
+
+/* ============ 紫微 4x4 盘 ============ */
+#xuanHost .zw-board{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(4,auto);
+  grid-template-areas:
+    "si   wu   wei  shen"
+    "chen zhong zhong you"
+    "mao  zhong zhong xu"
+    "yin  chou zi   hai";
+  gap:5px;
+  background:rgba(217,178,106,.06);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:6px;
+}
+#xuanHost .zw-cell{
+  position:relative;min-width:0;overflow:hidden;
+  background:#0e131a;border:1px solid #222b38;border-radius:8px;
+  padding:5px 6px;display:flex;flex-direction:column;gap:2px;
+  transition:.2s;
+}
+#xuanHost .zw-cell.si{grid-area:si}#xuanHost .zw-cell.wu{grid-area:wu}#xuanHost .zw-cell.wei{grid-area:wei}#xuanHost .zw-cell.shen{grid-area:shen}
+#xuanHost .zw-cell.chen{grid-area:chen}#xuanHost .zw-cell.you{grid-area:you}
+#xuanHost .zw-cell.mao{grid-area:mao}#xuanHost .zw-cell.xu{grid-area:xu}
+#xuanHost .zw-cell.yin{grid-area:yin}#xuanHost .zw-cell.chou{grid-area:chou}#xuanHost .zw-cell.zi{grid-area:zi}#xuanHost .zw-cell.hai{grid-area:hai}
+#xuanHost .zw-cell .ph{
+  display:flex;align-items:center;justify-content:space-between;gap:3px;
+  font-size:10px;color:#8a8f99;letter-spacing:.04em;line-height:1.2;
+}
+#xuanHost .zw-cell .ph b{color:var(--gold);font-weight:500;font-size:10px}
+#xuanHost .zw-cell .ph em{
+  font-style:normal;font-size:9px;color:#221a0b;background:var(--gold);
+  border-radius:3px;padding:0 3px;line-height:1.5;
+}
+#xuanHost .zw-stars{display:flex;flex-wrap:wrap;gap:2px 4px;align-content:flex-start}
+#xuanHost .zw-stars .st{font-size:10px;line-height:1.35;color:var(--text);white-space:nowrap}
+#xuanHost .zw-stars .st.main{color:#f3e3bc;font-weight:600}
+#xuanHost .zw-stars .st .br{font-size:8px;color:#7f8794;margin-left:1px}
+#xuanHost .zw-stars .st .mu{
+  font-size:8px;color:#221a0b;background:var(--gold);border-radius:2px;
+  padding:0 2px;margin-left:1px;font-weight:600;
+}
+#xuanHost .zw-stars .st .mu.ji{background:#c9605a;color:#fff}
+#xuanHost .zw-stars .st .mu.ke{background:#6a9ec9;color:#fff}
+#xuanHost .zw-stars .st .mu.quan{background:#8fbf7a;color:#10200c}
+#xuanHost .zw-stars.minor .st{font-size:9px;color:#9aa1ad}
+#xuanHost .zw-dec{margin-top:auto;font-size:9px;color:#6e7684;letter-spacing:.02em}
+#xuanHost .zw-badge{
+  position:absolute;right:3px;bottom:3px;font-size:8px;letter-spacing:.02em;
+  color:#221a0b;background:var(--gold);border-radius:3px;padding:0 3px;
+}
+#xuanHost .zw-cell.is-xiu{border-color:rgba(217,178,106,.45);box-shadow:inset 0 0 16px -6px rgba(217,178,106,.7)}
+#xuanHost .zw-cell.is-year{border-color:rgba(111,174,139,.6);box-shadow:inset 0 0 16px -6px rgba(111,174,139,.7)}
+#xuanHost .zw-cell.is-da{border-color:rgba(106,158,201,.55);box-shadow:inset 0 0 16px -6px rgba(106,158,201,.6)}
+
+#xuanHost .zw-center{
+  grid-area:zhong;min-width:0;overflow:hidden;
+  background:linear-gradient(160deg,rgba(217,178,106,.09),rgba(217,178,106,.02));
+  border:1px solid rgba(217,178,106,.22);border-radius:10px;
+  padding:10px;display:flex;flex-direction:column;gap:6px;
+}
+#xuanHost .zw-center .zw-title{font-family:"Songti SC","STSong",serif;font-size:15px;letter-spacing:.2em;color:var(--gold-2);text-align:center}
+#xuanHost .zw-center .zw-sub{font-size:10px;color:var(--dim);text-align:center;letter-spacing:.08em}
+#xuanHost .zw-meta{display:grid;grid-template-columns:1fr;gap:2px;font-size:10px;color:#a9b0bd}
+#xuanHost .zw-meta>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}
+#xuanHost .zw-meta span{color:#6e7684;flex:none}
+#xuanHost .zw-meta b{color:var(--gold-2);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#xuanHost .zw-four{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:9px}
+#xuanHost .zw-four i{
+  font-style:normal;color:#221a0b;background:var(--gold);border-radius:3px;padding:1px 4px;
+}
+#xuanHost .zw-four i.ji{background:#c9605a;color:#fff}
+#xuanHost .zw-four i.ke{background:#6a9ec9;color:#fff}
+#xuanHost .zw-four i.quan{background:#8fbf7a;color:#10200c}
+#xuanHost .zw-period{display:flex;gap:3px;margin-top:auto}
+#xuanHost .zw-period button{
+  flex:1;font-size:10px;font-family:inherit;padding:5px 2px;border-radius:6px;cursor:pointer;
+  background:#0b0e13;border:1px solid #28303e;color:var(--dim);transition:.2s;
+}
+#xuanHost .zw-period button.on{background:rgba(217,178,106,.16);border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+
+@media(max-width:560px){
+  #xuanHost .zw-board{gap:3px;padding:4px}
+  #xuanHost .zw-cell{padding:3px 4px;border-radius:6px}
+  #xuanHost .zw-cell .ph{font-size:8px}
+  #xuanHost .zw-cell .ph b{font-size:8px}
+  #xuanHost .zw-cell .ph em{font-size:7px;padding:0 2px}
+  #xuanHost .zw-stars .st{font-size:8px}
+  #xuanHost .zw-stars.minor .st{font-size:7px}
+  #xuanHost .zw-dec{font-size:7px}
+  #xuanHost .zw-center .zw-title{font-size:12px}
+  #xuanHost .zw-meta{font-size:8px;gap:1px 4px}
+  #xuanHost .zw-four{font-size:7px}
+  #xuanHost .zw-period button{font-size:8px;padding:4px 1px}
+}
+
+/* 星曜说明 */
+#xuanHost .zw-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--dim);margin-top:10px}
+#xuanHost .zw-legend i{font-style:normal;color:var(--gold)}
+
+/* ============ 玄空九宫 ============ */
+#xuanHost .fw-board{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  background:rgba(217,178,106,.05);border:1px solid var(--line);
+  border-radius:14px;padding:6px;aspect-ratio:1/1;
+}
+#xuanHost .fw-cell{
+  position:relative;background:#0e131a;border:1px solid #222b38;border-radius:8px;
+  padding:6px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;
+}
+#xuanHost .fw-cell .dir{font-size:10px;color:#6e7684;letter-spacing:.06em}
+#xuanHost .fw-cell .wx{font-size:9px;color:#4e5563}
+#xuanHost .fw-nums{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:baseline}
+#xuanHost .fw-nums .n{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+#xuanHost .fw-nums .n em{font-style:normal;font-size:8px;color:#6e7684}
+#xuanHost .fw-nums .n b{font-size:16px;font-weight:600;font-family:"Songti SC","STSong",serif}
+#xuanHost .fw-nums .n.y b{color:var(--dim)}
+#xuanHost .fw-nums .n.s b{color:#e8d7ae}
+#xuanHost .fw-nums .n.x b{color:#9fc4a8}
+#xuanHost .fw-cell.center{
+  background:linear-gradient(160deg,rgba(217,178,106,.1),rgba(217,178,106,.02));
+  border-color:rgba(217,178,106,.28);
+}
+#xuanHost .fw-cell.center .fx-title{font-family:"Songti SC","STSong",serif;color:var(--gold-2);font-size:12px;letter-spacing:.1em}
+#xuanHost .fw-cell.center .fx-sub{font-size:9px;color:var(--dim);margin-top:2px}
+#xuanHost .fw-cell .gz{font-size:9px;color:#8a8f99;line-height:1.4}
+#xuanHost .fw-cell .gz.good{color:#8fbf7a}
+#xuanHost .fw-cell .gz.bad{color:#c9605a}
+#xuanHost .fw-cell .mark{
+  position:absolute;right:4px;top:4px;font-size:8px;padding:0 3px;border-radius:3px;
+  background:rgba(217,178,106,.2);color:var(--gold);letter-spacing:.02em;
+}
+#xuanHost .fw-cell.double{box-shadow:inset 0 0 18px -6px rgba(217,178,106,.9);border-color:rgba(217,178,106,.5)}
+@media(max-width:520px){
+  #xuanHost .fw-cell{padding:4px}
+  #xuanHost .fw-nums .n b{font-size:13px}
+  #xuanHost .fw-cell .dir{font-size:8px}
+  #xuanHost .fw-cell .gz{font-size:8px}
+}
+
+/* 户型图叠加 */
+#xuanHost .fs-stage{
+  position:relative;overflow:hidden;border-radius:12px;background:#0b0e13;
+  border:1px solid #222b38;touch-action:none;user-select:none;
+}
+#xuanHost .fs-stage img{display:block;width:100%;height:auto;pointer-events:none}
+#xuanHost .fs-grid{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  transform-origin:center center;pointer-events:none;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+}
+#xuanHost .fs-grid .c{
+  border:1px solid rgba(217,178,106,.55);position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(13,16,21,.48);gap:1px;min-width:0;
+}
+#xuanHost .fs-grid .c .lb{font-size:8px;color:var(--gold-2);letter-spacing:.02em;line-height:1.2;text-shadow:0 1px 2px #000}
+#xuanHost .fs-grid .c .nums{font-size:9px;color:#fff;line-height:1.2;text-align:center;text-shadow:0 1px 2px #000}
+#xuanHost .fs-grid .c .nums b{font-family:"Songti SC","STSong",serif}
+#xuanHost .fs-grid .c:nth-child(1),#xuanHost .fs-grid .c:nth-child(2),#xuanHost .fs-grid .c:nth-child(3){border-top-width:2px}
+#xuanHost .fs-grid .c:nth-child(7),#xuanHost .fs-grid .c:nth-child(8),#xuanHost .fs-grid .c:nth-child(9){border-bottom-width:2px}
+#xuanHost .fs-grid .c:nth-child(1),#xuanHost .fs-grid .c:nth-child(4),#xuanHost .fs-grid .c:nth-child(7){border-left-width:2px}
+#xuanHost .fs-grid .c:nth-child(3),#xuanHost .fs-grid .c:nth-child(6),#xuanHost .fs-grid .c:nth-child(9){border-right-width:2px}
+#xuanHost .fs-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#xuanHost .fs-tools button{
+  font-size:12px;font-family:inherit;padding:7px 12px;border-radius:8px;cursor:pointer;
+  background:#141a23;border:1px solid #28303e;color:#a9b0bd;transition:.2s;
+}
+#xuanHost .fs-tools button:hover{border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+#xuanHost .fs-tools button.on{background:rgba(217,178,106,.16);border-color:rgba(217,178,106,.5);color:var(--gold-2)}
+#xuanHost .fs-slider{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--dim)}
+#xuanHost .fs-slider input[type=range]{flex:1;accent-color:var(--gold)}
+
+/* 分享卡 */
+#xuanHost .share-card{background:#0d1015;padding:20px;width:100%}
+#xuanHost .share-card .sc-head{text-align:center;padding-bottom:12px;border-bottom:1px solid rgba(217,178,106,.2);margin-bottom:14px}
+#xuanHost .share-card .sc-head .t{font-family:"Songti SC","STSong",serif;font-size:20px;letter-spacing:.24em;color:var(--gold-2)}
+#xuanHost .share-card .sc-head .s{font-size:10px;color:#8a8f99;letter-spacing:.2em;margin-top:4px}
+#xuanHost .share-card .sc-foot{text-align:center;font-size:9px;color:#5c6270;margin-top:14px;line-height:1.7}
+
+/* 三盘合参 */
+#xuanHost .hc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#xuanHost .hc-item{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;
+  border:1px solid #262e3b;background:rgba(255,255,255,.02);
+}
+#xuanHost .hc-item.ok{border-color:rgba(217,178,106,.3);background:rgba(217,178,106,.04)}
+#xuanHost .hc-item .dot{
+  flex:none;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:18px;
+  text-align:center;border:1px solid #39424f;color:#6e7684;margin-top:1px;
+}
+#xuanHost .hc-item.ok .dot{border-color:rgba(217,178,106,.7);color:#0d1015;background:var(--gold)}
+#xuanHost .hc-item .bd{flex:1;min-width:0}
+#xuanHost .hc-item .nm{font-size:13px;color:var(--gold-2);letter-spacing:.06em}
+#xuanHost .hc-item .ds{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.5;word-break:break-word}
+#xuanHost .hc-item .go{flex:none;font-size:11px;color:#6e7684;white-space:nowrap;margin-top:3px;text-decoration:none}
+#xuanHost .hc-item a.go{color:var(--gold)}
+#xuanHost .hc-sum{
+  display:grid;gap:5px;font-size:11px;color:#b9bfc9;line-height:1.5;
+  padding-bottom:12px;border-bottom:1px dashed rgba(217,178,106,.2);margin-bottom:14px;
+}
+#xuanHost .hc-sum>div{display:flex;gap:8px}
+#xuanHost .hc-sum b{flex:none;color:var(--gold);font-weight:500;letter-spacing:.1em}
+#xuanHost .hc-sum span{color:#c9c4b9;word-break:break-word}
+
+/* 合并容器 */
+#xuanHost{position:relative}
+#xuanHost .xuan-loading{padding:40px 0;text-align:center;font-size:13px;color:var(--dim);letter-spacing:.1em}
+#xuanHost .xuan-err{padding:24px 16px;text-align:center;font-size:13px;color:#c9605a;line-height:1.8}
+
+/* 面相页内联样式（原 face.html） */
+#xuanHost .face-preview{display:block;width:100%;max-width:320px;margin:0 auto;border-radius:14px;border:1px solid #28303e}
+#xuanHost .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#xuanHost .feat-item{background:#0b0e13;border:1px solid #212836;border-radius:10px;padding:9px 12px;font-size:13px}
+#xuanHost .feat-item .k{color:var(--dim);font-size:11px;display:block}
+#xuanHost .feat-item .v{color:var(--gold-2)}
+#xuanHost .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){#xuanHost .feat-grid{grid-template-columns:1fr}#xuanHost .manual-grid{grid-template-columns:1fr}}

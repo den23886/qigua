@@ -43,15 +43,16 @@
 
   function renderStatus() {
     const rows = [
-      { ok: !!ctx.ziwei, name: '紫微斗数', desc: zwSummary(), href: 'ziwei.html' },
-      { ok: !!ctx.face, name: '面相', desc: faceSummary(), href: 'face.html' },
-      { ok: !!ctx.fs, name: '玄空风水', desc: fsSummary(), href: 'fengshui.html' }
+      { ok: !!ctx.ziwei, name: '紫微斗数', desc: zwSummary(), href: 'ziwei' },
+      { ok: !!ctx.face, name: '面相', desc: faceSummary(), href: 'face' },
+      { ok: !!ctx.fs, name: '玄空风水', desc: fsSummary(), href: 'fengshui' }
     ];
     $('#statusList').innerHTML = rows.map(r =>
       '<div class="hc-item' + (r.ok ? ' ok' : '') + '">' +
       '<span class="dot">' + (r.ok ? '✓' : '○') + '</span>' +
       '<div class="bd"><div class="nm">' + r.name + '</div><div class="ds">' + esc(r.desc) + '</div></div>' +
-      (r.ok ? '<span class="go">已就绪</span>' : '<a class="go" href="' + r.href + '">去完成</a>') +
+      (r.ok ? '<span class="go">已就绪</span>'
+            : '<a class="go" href="' + r.href + '.html" data-goto="' + r.href + '">去完成</a>') +
       '</div>'
     ).join('');
 
@@ -114,7 +115,7 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function boot() {
     loadAll();
     renderStatus();
 
@@ -124,6 +125,7 @@
     });
 
     window.addEventListener('focus', () => {
+      if (!document.getElementById('hecanBtn')) return;   // 已切走的旧视图，忽略
       const before = count();
       loadAll();
       if (count() !== before) {
@@ -132,5 +134,13 @@
         $('#aiBox').innerHTML = '<p style="color:#8a8f99;font-size:13px">三盘信息已更新，点击下方按钮重新合参。</p>';
       }
     });
-  });
+  }
+
+  window.XJG.pages = window.XJG.pages || {};
+  window.XJG.pages.hecan = { boot };
+  /* 独立页面自动启动；合并进起个卦时由宿主调用 boot() */
+  if (!window.__XUAN_HOSTED__) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
 })();
