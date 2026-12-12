@@ -1,5 +1,5 @@
 /* 玄机阁 · 会员解锁浮层
- * 非会员触发 AI 解读 / 三盘合参时弹出，支持去爱发电订阅或粘贴激活码 redeem。
+ * 非会员触发 AI 解读 / 三才合参时弹出，支持去爱发电订阅或粘贴激活码 redeem。
  * redeem 成功后派发 'vip:unlocked' 事件，页面可监听以自动重试。 */
 (function (global) {
   'use strict';
@@ -35,7 +35,7 @@
       '<div class="vipgate">' +
       '  <span class="close" id="vgClose">×</span>' +
       '  <h3>会员专享功能</h3>' +
-      '  <p id="vgReason">AI 深度解读与三盘合参为会员权益。排盘与特征识别结果可免费查看。</p>' +
+      '  <p id="vgReason">AI 深度解读与三才合参为会员权益。排盘与特征识别结果可免费查看。</p>' +
       '  <div class="btns">' +
       '    <a class="btn gold" id="vgAfdian" target="_blank" rel="noopener" href="' + MEMBER_URL + '">去爱发电订阅</a>' +
       '    <button class="btn" id="vgHaveCode" type="button">我有激活码</button>' +

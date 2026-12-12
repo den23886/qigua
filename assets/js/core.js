@@ -9,6 +9,15 @@
   const $ = (sel, root) => (root || ROOT).querySelector(sel);
   const $$ = (sel, root) => Array.prototype.slice.call((root || ROOT).querySelectorAll(sel));
 
+  /* 把查询限定在指定容器内：多个模块同页并存时各用各的作用域 */
+  function scopeTo(sel) {
+    const root = () => (typeof sel === 'string' ? document.querySelector(sel) : sel) || document;
+    return {
+      $: (s, r) => (r || root()).querySelector(s),
+      $$: (s, r) => Array.prototype.slice.call((r || root()).querySelectorAll(s))
+    };
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -117,6 +126,6 @@
 
   global.XJG = {
     $, $$, esc, toast, store, compressImage, fileToDataURL,
-    downloadDataURL, todayStr, pad, bindSeg, segVal, setRoot
+    downloadDataURL, todayStr, pad, bindSeg, segVal, setRoot, scopeTo
   };
 })(window);

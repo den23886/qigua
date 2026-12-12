@@ -422,7 +422,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=6" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=7" />
 </head>
 <body>
 <div class="app">
@@ -438,10 +438,7 @@
     <button class="mode" data-mode="qimen">奇门遁甲</button>
     <button class="mode" data-mode="ganzhi">干支起卦</button>
     <div class="mode-sep"><span>玄机阁</span></div>
-    <button class="mode" data-mode="ziwei">紫微斗数</button>
-    <button class="mode" data-mode="face">面相识人</button>
-    <button class="mode" data-mode="fengshui">玄空风水</button>
-    <button class="mode" data-mode="hecan">三盘合参</button>
+    <button class="mode" data-mode="hecan">三才合参</button>
   </div>
 
   <div class="steps" id="stepsBar">
@@ -2508,16 +2505,11 @@ let MODE = 'yijing';
 /* ================= 玄机阁：紫微 / 面相 / 玄空 / 合参（同页挂载） ================= */
 /* 告诉子模块脚本：不要再自动 boot，由本页挂载后调用 */
 window.__XUAN_HOSTED__ = true;
-const XUAN_MODES = ['ziwei','face','fengshui','hecan'];
-const XUAN_LABEL = {
-  ziwei:'紫微斗数', face:'面相识人', fengshui:'玄空风水', hecan:'三盘合参'
-};
-const XUAN_SLOGAN = {
-  ziwei:'本命十二宫 · 生年四化 · 大限流年',
-  face:'三停五官 · 由相观心',
-  fengshui:'元运坐向 · 九宫飞星',
-  hecan:'三科交叉印证 · 统一解读'
-};
+const XUAN_MODES = ['hecan'];
+/* 旧链接 ?mode=ziwei / face / fengshui 统一落到三才合参 */
+const XUAN_ALIAS = { ziwei:'hecan', face:'hecan', fengshui:'hecan', hecan:'hecan' };
+const XUAN_LABEL = { hecan:'三才合参' };
+const XUAN_SLOGAN = { hecan:'天 · 人 · 地 三才交叉印证' };
 const XUAN_BASE_SCRIPTS = [
   'assets/js/core.js',
   'assets/js/ent.js',
@@ -2527,14 +2519,25 @@ const XUAN_BASE_SCRIPTS = [
   'assets/js/share.js'
 ];
 const XUAN_EXTRA_SCRIPTS = {
-  ziwei: ['assets/vendor/iztro.min.js','assets/js/ziwei/chart.js','assets/js/ziwei/prompt.js','assets/js/ziwei/page.js'],
-  face: ['assets/js/face/image.js','assets/js/face/prompt.js','assets/js/face/page.js'],
-  fengshui: ['assets/js/fengshui/xuankong.js','assets/js/fengshui/overlay.js','assets/js/fengshui/prompt.js','assets/js/fengshui/page.js'],
-  hecan: ['assets/js/fengshui/xuankong.js','assets/js/face/prompt.js','assets/js/hecan/prompt.js','assets/js/hecan/page.js']
+  hecan: [
+    'assets/vendor/iztro.min.js',
+    'assets/js/ziwei/chart.js',
+    'assets/js/ziwei/prompt.js',
+    'assets/js/ziwei/page.js',
+    'assets/js/face/image.js',
+    'assets/js/face/prompt.js',
+    'assets/js/face/page.js',
+    'assets/js/fengshui/xuankong.js',
+    'assets/js/fengshui/overlay.js',
+    'assets/js/fengshui/prompt.js',
+    'assets/js/fengshui/page.js',
+    'assets/js/hecan/prompt.js',
+    'assets/js/hecan/page.js'
+  ]
 };
 
 const _xScripts = {};
-const XUAN_VER = '6';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '7';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
   const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
@@ -2559,6 +2562,15 @@ function xReloadScript(src){
 let xuanCurrent = null;
 let xuanToken = 0;
 
+/* 三才合参页内依次排列的四个区块（各自独立 DOM 作用域） */
+const XUAN_BLOCKS = [
+  { tpl:'tpl-ziwei',    id:'xuanZiwei',    title:'<b>天</b>天盘 · 紫微斗数', sub:'本命十二宫 · 四化 · 大限流年' },
+  { tpl:'tpl-face',     id:'xuanFace',     title:'<b>人</b>人盘 · 面相',     sub:'正脸照片或手动选特征' },
+  { tpl:'tpl-fengshui', id:'xuanFengshui', title:'<b>地</b>地盘 · 玄空风水', sub:'元运 + 坐向 · 九宫飞星' },
+  { tpl:'tpl-hecan',    id:'xuanHecan',    title:'<b>合</b>三才合参',        sub:'交叉印证 · 统一解读' }
+];
+const XUAN_BOOT_ORDER = ['ziwei', 'face', 'fengshui', 'hecan'];
+
 async function mountXuan(mode){
   const host = $('#xuanHost');
   const token = ++xuanToken;
@@ -2570,21 +2582,44 @@ async function mountXuan(mode){
     if (token === xuanToken) host.innerHTML = '<div class="xuan-err">' + e.message + '<br>请检查网络后重试</div>';
     return;
   }
-  if (token !== xuanToken) return;   // 加载期间已切到别的模块
-  const tpl = document.getElementById('tpl-' + mode);
-  if (!tpl) { host.innerHTML = '<div class="xuan-err">模块缺失</div>'; return; }
+  if (token !== xuanToken) return;   // 加载期间已切走
+
   host.innerHTML = '';
-  host.appendChild(tpl.content.cloneNode(true));
+  const head = document.createElement('div');
+  head.className = 'topbar';
+  head.innerHTML = '<div class="brand">三才合参<small>TIAN · REN · DI</small></div>';
+  host.appendChild(head);
+
+  XUAN_BLOCKS.forEach(b => {
+    const t = document.createElement('div');
+    t.className = 'xuan-sec-title';
+    t.innerHTML = b.title + (b.sub ? '<em>' + b.sub + '</em>' : '');
+    host.appendChild(t);
+    const wrap = document.createElement('div');
+    wrap.className = 'xuan-block';
+    wrap.id = b.id;
+    const tpl = document.getElementById(b.tpl);
+    if (tpl) wrap.appendChild(tpl.content.cloneNode(true));
+    host.appendChild(wrap);
+  });
+
   xuanCurrent = mode;
-  window.XJG.setRoot(host);
-  const page = window.XJG.pages && window.XJG.pages[mode];
-  if (!page || !page.boot){
-    console.error('[xuan] 模块未就绪', mode, window.XJG && window.XJG.pages);
+  window.XJG.setRoot(null);
+
+  const missing = XUAN_BOOT_ORDER.filter(m => {
+    const p = window.XJG.pages && window.XJG.pages[m];
+    return !p || !p.boot;
+  });
+  if (missing.length){
+    console.error('[xuan] 模块未就绪', missing);
     host.insertAdjacentHTML('afterbegin',
-      '<div class="xuan-err">模块未就绪（多半是浏览器缓存了旧脚本），请下拉刷新页面后重试</div>');
-    return;
+      '<div class="xuan-err">部分模块未就绪（多半是浏览器缓存了旧脚本），请下拉刷新页面后重试</div>');
   }
-  try { page.boot(); } catch (e) { console.error('[xuan] boot failed', mode, e); }
+  XUAN_BOOT_ORDER.forEach(m => {
+    const p = window.XJG.pages && window.XJG.pages[m];
+    if (!p || !p.boot) return;
+    try { p.boot(); } catch (e) { console.error('[xuan] boot failed', m, e); }
+  });
   window.scrollTo({ top:0, behavior:'auto' });
 }
 
@@ -2598,6 +2633,7 @@ function unmountXuan(){
 }
 
 function setMode(m){
+  m = XUAN_ALIAS[m] || m;
   const isXuan = XUAN_MODES.indexOf(m) >= 0;
   MODE = isXuan ? m : (['yijing','tarot','qimen','ganzhi'].indexOf(m) >= 0 ? m : 'yijing');
   $$('#modes .mode').forEach(b => b.classList.toggle('on', b.dataset.mode === MODE));
@@ -2640,8 +2676,16 @@ function setMode(m){
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 
-/* 模块内部的「三盘合参 / 去完成」跳转：同页切换 */
+/* 页内跳转：data-goto 切换模式，data-scroll 滚到三才某一块 */
 document.addEventListener('click', e => {
+  if (!e.target || !e.target.closest) return;
+  const s = e.target.closest('[data-scroll]');
+  if (s){
+    e.preventDefault();
+    const el = document.getElementById(s.dataset.scroll);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    return;
+  }
   const t = e.target.closest('[data-goto]');
   if (!t) return;
   e.preventDefault();
@@ -3771,7 +3815,7 @@ init();
 (function () {
   const raw = new URLSearchParams(location.search).get('mode') || (location.hash || '').replace('#', '');
   if (!raw) return;
-  const m = raw === 'xuan' ? 'ziwei' : raw;
+  const m = raw === 'xuan' ? 'hecan' : raw;
   if (['yijing','tarot','qimen','ganzhi'].concat(XUAN_MODES).indexOf(m) >= 0) setMode(m);
 })();
 
@@ -3786,8 +3830,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <!-- ================= 玄机阁 · 页面片段（同页切换时挂载进 #xuanHost） ================= -->
 
 <template id="tpl-ziwei">
-  <div class="topbar"><div class="brand">紫微斗数<small>ZI WEI DOU SHU</small></div></div>
-
   <div class="card">
     <h2>输入生辰</h2>
     <p class="hint">请填写阳历出生日期。闰月由程序自动换算；不确定时辰可选「吉时」对应的中间值，解读会相应趋于概括。</p>
@@ -3865,7 +3907,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       </div>
       <p class="ai-note" id="aiNote"></p>
       <button class="btn" id="aiBtn" style="margin-top:10px">AI 解 读 命 盘</button>
-      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+      <button type="button" class="btn ghost sm" data-scroll="xuanHecan" style="margin-top:8px">去三才合参 ↓</button>
     </div>
 
     <div class="card hidden" id="chatCard">
@@ -3874,16 +3916,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       <div id="chatBox"></div>
     </div>
   </section>
-
-  <div class="disc">
-    排盘由开源库 iztro 在本地计算，AI 仅负责解读<br />
-    传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据
-  </div>
 </template>
 
 <template id="tpl-face">
-  <div class="topbar"><div class="brand">面相分析<small>FACE READING</small></div></div>
-
   <div class="card">
     <h2>上传正脸照片</h2>
     <p class="hint">建议光线均匀、正面无遮挡、不戴墨镜。照片只用于即时识别，不上传存储，也不会展示给他人。</p>
@@ -3934,7 +3969,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       </div>
       <p class="ai-note" id="aiNote"></p>
       <button class="btn" id="aiBtn" style="margin-top:10px">重 新 解 读</button>
-      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+      <button type="button" class="btn ghost sm" data-scroll="xuanHecan" style="margin-top:8px">去三才合参 ↓</button>
     </div>
 
     <div class="card hidden" id="chatCard">
@@ -3943,16 +3978,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       <div id="chatBox"></div>
     </div>
   </section>
-
-  <div class="disc">
-    面相识别使用视觉大模型，照片不会在服务端落盘保存<br />
-    面相仅供传统文化研究与娱乐参考，不做医疗、健康、身份或性格定论
-  </div>
 </template>
 
 <template id="tpl-fengshui">
-  <div class="topbar"><div class="brand">玄空风水<small>XUAN KONG FENG SHUI</small></div></div>
-
   <div class="card">
     <h2>房屋定盘</h2>
     <p class="hint">玄空飞星按「元运 + 坐向」起盘。请填写建造（入伙）年份并选择坐山，向首自动取对宫。</p>
@@ -4047,7 +4075,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       </div>
       <p class="ai-note" id="aiNote"></p>
       <button class="btn" id="aiBtn" style="margin-top:10px">AI 解 读 宅 盘</button>
-      <button type="button" class="btn ghost sm" data-goto="hecan" style="margin-top:8px">三盘合参 · 综合解读 →</button>
+      <button type="button" class="btn ghost sm" data-scroll="xuanHecan" style="margin-top:8px">去三才合参 ↓</button>
     </div>
 
     <div class="card hidden" id="chatCard">
@@ -4056,18 +4084,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       <div id="chatBox"></div>
     </div>
   </section>
-
-  <div class="disc">
-    飞星由本地算法按沈氏玄空下卦计算，不含替卦；五黄入中按寄坤处理<br />
-    风水仅供居住舒适度参考，不替代专业设计与结构安全规范
-  </div>
 </template>
 
 <template id="tpl-hecan">
-  <div class="topbar"><div class="brand">三盘合参<small>紫微 · 面相 · 玄空</small></div></div>
-
   <div class="card">
-    <h2>三盘状态</h2>
+    <h2>三才状态</h2>
     <p class="hint" id="missNote">正在读取本机已完成的排盘…</p>
     <div class="hc-list" id="statusList"></div>
     <button class="btn" id="hecanBtn" style="margin-top:16px" disabled>开始合参</button>
@@ -4076,13 +4097,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   <section id="result" class="hidden">
     <div class="share-card" id="shareArea">
       <div class="sc-head">
-        <div class="t">三 盘 合 参</div>
-        <div class="s">紫微 · 面相 · 玄空</div>
+        <div class="t">三 才 合 参</div>
+        <div class="s">天 · 人 · 地</div>
       </div>
       <div class="hc-sum">
-        <div><b>紫微</b><span id="sumZw">—</span></div>
-        <div><b>面相</b><span id="sumFace">—</span></div>
-        <div><b>玄空</b><span id="sumFs">—</span></div>
+        <div><b>天盘</b><span id="sumZw">—</span></div>
+        <div><b>人盘</b><span id="sumFace">—</span></div>
+        <div><b>地盘</b><span id="sumFs">—</span></div>
       </div>
       <div class="ai-head">
         <span class="t">交 叉 印 证</span>
@@ -4090,7 +4111,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       </div>
       <div class="ai-box" id="aiBox"></div>
       <p class="ai-note no-shot" id="aiNote"></p>
-      <div class="sc-foot">玄机阁 · 三盘合参 · 内容由 AI 生成，仅供传统文化参考</div>
+      <div class="sc-foot">玄机阁 · 三才合参 · 内容由 AI 生成，仅供传统文化参考</div>
     </div>
 
     <div class="row" style="margin-top:14px">
@@ -4104,8 +4125,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   </section>
 
   <div class="disc">
-    本页内容为传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据。<br />
-    三科结论不一致时以哪一科为主，仅代表本次提示词的取舍逻辑，并非客观定论。
+    排盘（紫微 iztro / 玄空九宫）均在本地计算，面相照片只用于即时识别、不在服务端落盘。<br />
+    内容为传统文化研究与娱乐参考，不构成医疗、投资、婚姻、法律等决策依据；三才结论不一致时以哪一科为主仅代表本次提示词的取舍逻辑。
   </div>
 </template>
 </body>

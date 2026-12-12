@@ -181,7 +181,7 @@
 .share-card .sc-head .s{font-size:10px;color:#8a8f99;letter-spacing:.2em;margin-top:4px}
 .share-card .sc-foot{text-align:center;font-size:9px;color:#5c6270;margin-top:14px;line-height:1.7}
 
-/* 三盘合参 */
+/* 三才合参 */
 .hc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .hc-item{
   display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;

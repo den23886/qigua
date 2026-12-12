@@ -1,7 +1,8 @@
 /* 玄空风水 · 页面逻辑 */
 (function () {
   'use strict';
-  const { $, $$, toast, store, compressImage, esc } = window.XJG;
+  const { toast, store, compressImage, esc } = window.XJG;
+  const { $, $$ } = window.XJG.scopeTo('#xuanFengshui');
   const XK = window.XJG.xuankong;
 
   let overlay = null;
@@ -143,6 +144,7 @@
     }
     store.set('fs_input', { year, sit, info: $('#extraInfo').value });
     store.set('data_fs', Object.assign({}, result, { info: $('#extraInfo').value, year: year, at: Date.now() }));
+    document.dispatchEvent(new CustomEvent('xuan:change'));
     renderBoard(result);
     if (overlay && $('#fsStage').style.display !== 'none') overlay.setChart(result);
     $('#shareSub').textContent = XK.YUN_STARS[result.yun] + '运 · 坐' + sit + '向' + result.facing;

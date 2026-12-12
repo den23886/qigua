@@ -386,7 +386,7 @@
 #xuanHost .share-card .sc-head .s{font-size:10px;color:#8a8f99;letter-spacing:.2em;margin-top:4px}
 #xuanHost .share-card .sc-foot{text-align:center;font-size:9px;color:#5c6270;margin-top:14px;line-height:1.7}
 
-/* 三盘合参 */
+/* 三才合参 */
 #xuanHost .hc-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 #xuanHost .hc-item{
   display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;
@@ -424,3 +424,23 @@
 #xuanHost .feat-item .v{color:var(--gold-2)}
 #xuanHost .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:420px){#xuanHost .feat-grid{grid-template-columns:1fr}#xuanHost .manual-grid{grid-template-columns:1fr}}
+
+/* 三才合参：天 / 人 / 地 分区标题 */
+#xuanHost>.topbar{justify-content:center;text-align:center}
+#xuanHost>.topbar .brand{flex:0 0 auto}
+#xuanHost .xuan-sec-title{
+  display:flex;align-items:center;gap:10px;margin:24px 0 10px;
+  font-size:15px;color:var(--gold-2);letter-spacing:.14em;
+  font-family:"Songti SC","STSong",serif;
+}
+#xuanHost .xuan-sec-title b{
+  flex:none;width:26px;height:26px;line-height:24px;text-align:center;border-radius:7px;
+  font-size:13px;font-weight:600;letter-spacing:0;
+  background:rgba(217,178,106,.14);border:1px solid rgba(217,178,106,.4);color:var(--gold);
+  font-family:inherit;
+}
+#xuanHost .xuan-sec-title em{
+  font-style:normal;font-size:11px;color:var(--dim);letter-spacing:.04em;
+  font-family:-apple-system,"PingFang SC",sans-serif;
+}
+#xuanHost .xuan-block{scroll-margin-top:14px}

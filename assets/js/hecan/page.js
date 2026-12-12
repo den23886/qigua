@@ -1,12 +1,14 @@
-/* 三盘合参 · 页面逻辑 */
+/* 三才合参 · 页面逻辑 */
 (function () {
   'use strict';
-  const { $, toast, esc, store } = window.XJG;
+  const { toast, esc, store } = window.XJG;
+  const { $ } = window.XJG.scopeTo('#xuanHecan');
   const P = window.XJG.hecanPrompt;
 
   const ctx = { ziwei: null, face: null, fs: null };
   let chat = null;
   let aiBusy = false;
+  let changeBound = false;
 
   function loadAll() {
     ctx.ziwei = store.get('data_ziwei', null) || null;
@@ -43,16 +45,16 @@
 
   function renderStatus() {
     const rows = [
-      { ok: !!ctx.ziwei, name: '紫微斗数', desc: zwSummary(), href: 'ziwei' },
-      { ok: !!ctx.face, name: '面相', desc: faceSummary(), href: 'face' },
-      { ok: !!ctx.fs, name: '玄空风水', desc: fsSummary(), href: 'fengshui' }
+      { ok: !!ctx.ziwei, name: '天盘 · 紫微', desc: zwSummary(), target: 'xuanZiwei' },
+      { ok: !!ctx.face, name: '人盘 · 面相', desc: faceSummary(), target: 'xuanFace' },
+      { ok: !!ctx.fs, name: '地盘 · 玄空', desc: fsSummary(), target: 'xuanFengshui' }
     ];
     $('#statusList').innerHTML = rows.map(r =>
       '<div class="hc-item' + (r.ok ? ' ok' : '') + '">' +
       '<span class="dot">' + (r.ok ? '✓' : '○') + '</span>' +
       '<div class="bd"><div class="nm">' + r.name + '</div><div class="ds">' + esc(r.desc) + '</div></div>' +
       (r.ok ? '<span class="go">已就绪</span>'
-            : '<a class="go" href="' + r.href + '.html" data-goto="' + r.href + '">去完成</a>') +
+            : '<a class="go" href="javascript:;" data-scroll="' + r.target + '">去填写</a>') +
       '</div>'
     ).join('');
 
@@ -60,8 +62,8 @@
     $('#hecanBtn').textContent = n ? '开始合参 · 已具备 ' + n + '/3' : '开始合参';
     $('#hecanBtn').disabled = n === 0;
     $('#missNote').textContent = n === 0
-      ? '请先至少完成一个模块：紫微排盘、面相识别或玄空定盘。'
-      : (n < 3 ? '已具备 ' + n + ' 科，缺失的科目会自动标注为未参与合参；集齐三科印证更完整。' : '三科齐备，将做完整交叉印证。');
+      ? '请依次完成上方三才：天盘紫微排盘、人盘面相识别、地盘玄空定盘。'
+      : (n < 3 ? '已具备 ' + n + ' 才，缺失的部分会自动标注为未参与合参；三才齐备印证更完整。' : '三才齐备，将做完整交叉印证。');
 
     $('#sumZw').textContent = zwSummary();
     $('#sumFace').textContent = faceSummary();
@@ -72,13 +74,13 @@
     if (aiBusy) return;
     const n = count();
     if (!n) { toast('请先完成至少一个模块'); return; }
-    if (!window.Ent.isVip()) { window.VipGate.show('三盘合参为会员专享功能。'); return; }
+    if (!window.Ent.isVip()) { window.VipGate.show('三才合参为会员专享功能。'); return; }
     aiBusy = true;
     $('#hecanBtn').disabled = true;
     const box = $('#aiBox');
     $('#result').classList.remove('hidden');
     box.innerHTML = '<div class="thinking">正在合参 <span>·</span><span>·</span><span>·</span></div>';
-    $('#aiNote').textContent = '正在交叉比对三盘信息，约需 30-50 秒';
+    $('#aiNote').textContent = '正在交叉比对三才信息，约需 30-50 秒';
 
     const userMsg = P.buildPrompt({ ziwei: ctx.ziwei, face: ctx.face, fs: ctx.fs });
     let full = '';
@@ -121,19 +123,33 @@
 
     $('#hecanBtn').addEventListener('click', runAI);
     $('#shareBtn').addEventListener('click', () => {
-      window.XJG.capture($('#shareArea'), { filename: '玄机阁-三盘合参.png' });
+      window.XJG.capture($('#shareArea'), { filename: '玄机阁-三才合参.png' });
     });
 
-    window.addEventListener('focus', () => {
-      if (!document.getElementById('hecanBtn')) return;   // 已切走的旧视图，忽略
-      const before = count();
-      loadAll();
-      if (count() !== before) {
+    /* 三才里任何一盘更新后，同步刷新合参状态 */
+    if (!changeBound) {
+      changeBound = true;
+      document.addEventListener('xuan:change', () => {
+        if (!document.getElementById('hecanBtn')) return;   // 合参页已卸载
+        const before = count();
+        loadAll();
         renderStatus();
-        $('#chatCard').classList.add('hidden');
-        $('#aiBox').innerHTML = '<p style="color:#8a8f99;font-size:13px">三盘信息已更新，点击下方按钮重新合参。</p>';
-      }
-    });
+        if (count() !== before) resetResult();
+      });
+      window.addEventListener('focus', () => {
+        if (!document.getElementById('hecanBtn')) return;
+        const before = count();
+        loadAll();
+        renderStatus();
+        if (count() !== before) resetResult();
+      });
+    }
+  }
+
+  function resetResult() {
+    $('#chatCard').classList.add('hidden');
+    $('#result').classList.add('hidden');
+    $('#aiBox').innerHTML = '<p style="color:#8a8f99;font-size:13px">三才信息已更新，点击下方按钮开始合参。</p>';
   }
 
   window.XJG.pages = window.XJG.pages || {};

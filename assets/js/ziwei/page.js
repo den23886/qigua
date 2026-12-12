@@ -1,7 +1,8 @@
 /* 紫微斗数 · 页面逻辑 */
 (function () {
   'use strict';
-  const { $, toast, bindSeg, segVal, store } = window.XJG;
+  const { toast, bindSeg, segVal, store } = window.XJG;
+  const { $, $$ } = window.XJG.scopeTo('#xuanZiwei');
 
   let state = { chart: null, horoscope: null, data: null, mode: 'origin', year: 2026 };
   let chat = null;
@@ -14,7 +15,7 @@
       if (saved.time) $('#timeIndex').value = saved.time;
       if (saved.year) $('#yearInput').value = saved.year;
       if (saved.gender) {
-        window.XJG.$$('#genderSeg button').forEach(b => b.classList.toggle('on', b.dataset.val === saved.gender));
+        $$('#genderSeg button').forEach(b => b.classList.toggle('on', b.dataset.val === saved.gender));
       }
     }
     const today = new Date();
@@ -71,6 +72,7 @@
       return;
     }
     store.set('data_ziwei', { data: state.data, year: state.year, at: Date.now() });
+    document.dispatchEvent(new CustomEvent('xuan:change'));
     $('#result').classList.remove('hidden');
     $('#aiBox').innerHTML = '<p style="color:#8a8f99;font-size:13px">点击下方按钮，AI 将结合你的十二宫、主星与四化，给出一份完整解读。</p>';
     $('#aiNote').textContent = '';

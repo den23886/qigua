@@ -1,7 +1,8 @@
 /* 面相 · 页面逻辑 */
 (function () {
   'use strict';
-  const { $, $$, toast, esc, store } = window.XJG;
+  const { toast, esc, store } = window.XJG;
+  const { $, $$ } = window.XJG.scopeTo('#xuanFace');
   const P = window.XJG.facePrompt;
 
   let currentImage = null;
@@ -48,6 +49,7 @@
 
   function saveData() {
     store.set('data_face', { features: features, source: source, at: Date.now() });
+    document.dispatchEvent(new CustomEvent('xuan:change'));
   }
 
   async function handleFile(file) {

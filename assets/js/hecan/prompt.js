@@ -1,4 +1,4 @@
-/* 三盘合参 · 提示词 */
+/* 三才合参 · 提示词 */
 (function (global) {
   'use strict';
 
@@ -100,7 +100,7 @@
     if (!fsT) missing.push('玄空风水');
 
     const out = [];
-    out.push('请基于以下三科信息做一次「三盘合参」，聚焦 ' + year + ' 年前后的状态与居住调整。');
+    out.push('请基于以下三才（天盘紫微、人盘面相、地盘玄空）信息做一次「三才合参」，聚焦 ' + year + ' 年前后的状态与居住调整。');
     out.push('');
     out.push('【紫微斗数】');
     out.push(zw || '未提供。');
