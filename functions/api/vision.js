@@ -124,6 +124,21 @@ export async function onRequestPost({ request, env }) {
   let body = {};
   try { body = await request.json(); } catch (e) { /* ignore */ }
 
+  /* 诊断端点：只报告配置状态，不暴露密钥内容、不调用上游 */
+  if (body && body.debug === true) {
+    const k = env.VISION_KEY || '';
+    return json({
+      ok: true,
+      debug: {
+        hasKey: !!k,
+        keyLen: k.length,
+        keyPrefix: k.slice(0, 3),
+        model: env.VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct',
+        base: (env.VISION_BASE || 'https://api.siliconflow.cn/v1')
+      }
+    });
+  }
+
   const image = body.image;
   if (typeof image !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(image)) {
     return json({ ok: false, code: 'BAD_IMAGE', message: '请上传 JPG 或 PNG 照片' }, 400);
@@ -132,27 +147,31 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, code: 'TOO_LARGE', message: '照片过大，请压缩后再试' }, 413);
   }
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const raw = await callUpstream(env, image, attempt > 0);
-      const feat = normalize(raw);
-      if (feat && feat.faceDetected === false) {
-        return json({ ok: false, code: 'NO_FACE', message: '没有识别到清晰正脸，请换一张光线充足的正脸照片' });
-      }
-      if (feat) return json({ ok: true, features: feat });
-    } catch (e) {
-      if (e.code === 'BUSY' && attempt === 0) {
-        await new Promise(r => setTimeout(r, 1200));
-        continue;
-      }
-      if (e.code === 'NO_KEY') {
-        return json({ ok: false, code: 'NO_KEY', message: '面相识别服务尚未配置，可先手动选择五官特征' }, 503);
-      }
-      if (e.code === 'UPSTREAM') {
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const raw = await callUpstream(env, image, attempt > 0);
+        const feat = normalize(raw);
+        if (feat && feat.faceDetected === false) {
+          return json({ ok: false, code: 'NO_FACE', message: '没有识别到清晰正脸，请换一张光线充足的正脸照片' });
+        }
+        if (feat) return json({ ok: true, features: feat });
+      } catch (e) {
+        if (e.code === 'BUSY' && attempt === 0) {
+          await new Promise(r => setTimeout(r, 1200));
+          continue;
+        }
+        if (e.code === 'NO_KEY') {
+          return json({ ok: false, code: 'NO_KEY', message: '面相识别服务尚未配置，可先手动选择五官特征' }, 503);
+        }
+        if (e.code === 'UPSTREAM') {
+          return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
+        }
         return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
       }
-      return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
     }
+    return json({ ok: false, code: 'PARSE', message: '未能解析出面部特征，可先手动选择五官特征' });
+  } catch (e) {
+    return json({ ok: false, code: 'CRASH', message: String((e && e.name) || '') + ': ' + String((e && e.message) || e) }, 500);
   }
-  return json({ ok: false, code: 'PARSE', message: '未能解析出面部特征，可先手动选择五官特征' });
 }
