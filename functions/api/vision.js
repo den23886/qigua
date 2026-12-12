@@ -150,7 +150,7 @@ export async function onRequestPost({ request, env }) {
           return json({ ok: false, code: 'NO_KEY', message: '面相识别服务尚未配置，可先手动选择五官特征' }, 503);
         }
         if (e.code === 'UPSTREAM') {
-          return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征', detail: String(e.message || '').slice(0, 200) }, 502);
+          return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
         }
         return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
       }
