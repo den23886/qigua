@@ -139,6 +139,23 @@ export async function onRequestPost({ request, env }) {
     });
   }
 
+  /* 探针：最小化 fetch 上游，返回状态与片段，用于定位网络层问题 */
+  if (body && body.probe === true) {
+    const base = (env.VISION_BASE || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
+    const model = env.VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
+    try {
+      const r = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (env.VISION_KEY || '') },
+        body: JSON.stringify({ model, max_tokens: 8, messages: [{ role: 'user', content: 'hi' }] })
+      });
+      const t = await r.text();
+      return json({ ok: true, status: r.status, body: t.slice(0, 400) });
+    } catch (e) {
+      return json({ ok: false, code: 'FETCH_FAIL', name: String(e && e.name), message: String((e && e.message) || e) }, 500);
+    }
+  }
+
   const image = body.image;
   if (typeof image !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(image)) {
     return json({ ok: false, code: 'BAD_IMAGE', message: '请上传 JPG 或 PNG 照片' }, 400);
