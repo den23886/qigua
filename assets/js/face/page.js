@@ -101,6 +101,7 @@
         ],
         temperature: 0.8,
         maxTokens: 1600,
+        onRetry: () => { $('#aiNote').textContent = '网络波动，正在自动重试…'; },
         onDelta: (t) => {
           full = t;
           box.innerHTML = window.XJG.renderMD(t) + '<span class="cursor"></span>';

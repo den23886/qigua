@@ -32,8 +32,20 @@
     return s;
   }
 
-  /* 调用服务端 AI 代理，支持流式 */
+  /* 调用服务端 AI 代理，支持流式；超时/网络中断自动重试一次 */
   async function callAI(opts) {
+    try {
+      return await callAIOnce(opts);
+    } catch (e) {
+      const msg = String((e && e.message) || '');
+      const retriable = (e && e.name === 'AbortError') || /失败|网络|超时|HTTP 5|中断|Failed|fetch/i.test(msg);
+      if (!retriable) throw e;
+      if (typeof opts.onRetry === 'function') opts.onRetry();
+      return await callAIOnce(opts);
+    }
+  }
+
+  async function callAIOnce(opts) {
     const messages = opts.messages || [];
     const onDelta = opts.onDelta || function () {};
     const controller = new AbortController();

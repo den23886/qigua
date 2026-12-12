@@ -1,4 +1,4 @@
-const CACHE = 'xuanyige-v3';
+const CACHE = 'qigua-v4';
 const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
@@ -36,15 +36,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 静态资源：先缓存后网络
+  // 静态资源：先网络后缓存（保证每次部署立即可见），离线时回退缓存
   event.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
+    fetch(req).then(res => {
+      if (res && res.status === 200) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      }
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
