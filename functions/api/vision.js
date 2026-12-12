@@ -59,7 +59,7 @@ function normalize(raw) {
 
 async function callUpstream(env, imageDataURL, strict) {
   const base = (env.VISION_BASE || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
-  const model = env.VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
+  const model = env.VISION_MODEL || 'Qwen/Qwen3-VL-8B-Instruct';
   const key = env.VISION_KEY;
   if (!key) {
     const err = new Error('服务端未配置 VISION_KEY');
@@ -124,38 +124,6 @@ export async function onRequestPost({ request, env }) {
   let body = {};
   try { body = await request.json(); } catch (e) { /* ignore */ }
 
-  /* 诊断端点：只报告配置状态，不暴露密钥内容、不调用上游 */
-  if (body && body.debug === true) {
-    const k = env.VISION_KEY || '';
-    return json({
-      ok: true,
-      debug: {
-        hasKey: !!k,
-        keyLen: k.length,
-        keyPrefix: k.slice(0, 3),
-        model: env.VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct',
-        base: (env.VISION_BASE || 'https://api.siliconflow.cn/v1')
-      }
-    });
-  }
-
-  /* 探针：最小化 fetch 上游，返回状态与片段，用于定位网络层问题 */
-  if (body && body.probe === true) {
-    const base = (env.VISION_BASE || 'https://api.siliconflow.cn/v1').replace(/\/+$/, '');
-    try {
-      const r = await fetch(base + '/models', { headers: { Authorization: 'Bearer ' + (env.VISION_KEY || '') } });
-      const t = await r.text();
-      let ids = [];
-      try {
-        const j = JSON.parse(t);
-        ids = (j.data || []).map(m => m.id).filter(id => /vl|vision/i.test(id));
-      } catch (e) { /* ignore */ }
-      return json({ ok: true, status: r.status, count: ids.length, ids: ids.slice(0, 40) });
-    } catch (e) {
-      return json({ ok: false, code: 'FETCH_FAIL', name: String(e && e.name), message: String((e && e.message) || e) }, 500);
-    }
-  }
-
   const image = body.image;
   if (typeof image !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(image)) {
     return json({ ok: false, code: 'BAD_IMAGE', message: '请上传 JPG 或 PNG 照片' }, 400);
@@ -182,7 +150,7 @@ export async function onRequestPost({ request, env }) {
           return json({ ok: false, code: 'NO_KEY', message: '面相识别服务尚未配置，可先手动选择五官特征' }, 503);
         }
         if (e.code === 'UPSTREAM') {
-          return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
+          return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征', detail: String(e.message || '').slice(0, 200) }, 502);
         }
         return json({ ok: false, code: 'UPSTREAM', message: '识别服务暂时不可用，可先手动选择五官特征' }, 502);
       }
