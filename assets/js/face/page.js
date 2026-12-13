@@ -87,7 +87,12 @@
 
   async function runAI() {
     if (aiBusy || !features) return;
-    if (!window.Ent.isVip()) { window.VipGate.show('AI 面相解读为会员专享；五官识别结果可免费查看。'); return; }
+    if (!window.ShareGate.tryUse()) {
+      window.ShareGate.showShare('分享给好友或群聊，即可获得 1 次 AI 面相解读；五官识别结果可免费查看。');
+      const retry = () => { window.removeEventListener('share:granted', retry); runAI(); };
+      window.addEventListener('share:granted', retry);
+      return;
+    }
     aiBusy = true;
     $('#aiBtn').disabled = true;
     const box = $('#aiBox');
@@ -120,6 +125,7 @@
         { role: 'assistant', content: full }
       ]);
     } catch (e) {
+      window.ShareGate && window.ShareGate.refund();
       box.innerHTML = '<p style="color:#c9605a">' + esc(e.message || '请求失败') + '</p>' +
         '<p class="ai-note">请确认已部署 /api/chat 并配置 DS_KEY。</p>';
       $('#aiNote').textContent = '';

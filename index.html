@@ -422,7 +422,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=9" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=10" />
 </head>
 <body>
 <div class="app">
@@ -897,6 +897,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<script src="assets/js/share-gate.js?v=10"></script>
 <script>
 /* ================= 基础数据 ================= */
 const T = {
@@ -1411,6 +1412,27 @@ function isVip(){
 function dailyLimit(){ return isVip() ? 99999 : FREE_LIMIT; }
 function remainToday(){ return Math.max(0, dailyLimit() - usageToday()); }
 
+/* ================= 分享获次数（临时替代付费） ================= */
+/* 会员不限；非会员首次送 1 次，之后每分享 1 次 = 1 次使用。失败自动退还。 */
+function sgBalance(){ return (window.ShareGate && window.ShareGate.balance()) || 0; }
+function remainText(prefix){
+  const p = prefix || '解读完成';
+  if (isVip()) return p + ' · 会员不限次数';
+  return p + ' · 剩余 ' + sgBalance() + ' 次 · 分享可获得更多';
+}
+/* 还有次数则扣减并返回 true；否则弹分享窗，分享成功后自动重试 retry */
+let _sgRetry = null;
+window.addEventListener('share:granted', () => {
+  const fn = _sgRetry; _sgRetry = null;
+  if (fn) fn();
+});
+function ensureUse(retry, reason){
+  if (window.ShareGate && window.ShareGate.tryUse()) return true;
+  _sgRetry = retry || null;
+  if (window.ShareGate) window.ShareGate.showShare(reason || '分享给好友或群聊，即可获得 1 次解读。');
+  return false;
+}
+
 /* 会员状态描述（给弹窗和提示用） */
 function vipStatusText(){
   if (!isVip()) return '';
@@ -1436,7 +1458,6 @@ function getHistory(){
   }catch(e){ return []; }
 }
 function addHistory(type, q, sum){
-  if (!isVip()) return;
   try{
     const a = getHistory();
     a.unshift({
@@ -1457,14 +1478,6 @@ function hisTime(ts){
 function renderHistory(){
   const box = $('#historyBody');
   if (!box) return;
-  if (!isVip()){
-    hisExpanded = false;
-    box.innerHTML = '<p class="hint">会员可自动保存最近 50 次记录</p>' +
-      '<div class="row"><button class="btn ghost sm" id="historyUnlock">解锁</button></div>';
-    const b = $('#historyUnlock');
-    if (b) b.onclick = () => openPay('A');
-    return;
-  }
   const all = getHistory();
   if (!all.length){
     box.innerHTML = '<p class="hint">还没有记录。起卦、抽牌或起局后会自动保存在这里。</p>';
@@ -1733,11 +1746,11 @@ function resetChat(){
 }
 
 function showChatArea(){
-  const unlocked = !!getEnt().chat;
+  /* 继续追问不再单独售卖：有解读次数即可追问（会员不限），由 sendFollowUp 内 ensureUse 扣减 */
   $('#chatArea').style.display = '';
-  $('#chatLocked').style.display = unlocked ? 'none' : '';
-  $('#chatInputRow').style.display = unlocked ? '' : 'none';
-  if (unlocked) $('#chatInput').focus();
+  $('#chatLocked').style.display = 'none';
+  $('#chatInputRow').style.display = '';
+  $('#chatInput').focus();
 }
 
 /* ---------- 付费弹窗：扫码付款 → 管理员同意后自动开通 ---------- */
@@ -1930,10 +1943,9 @@ async function callAI(r){
     return;
   }
   const proxy = /^\/api/.test(cfg.base) || !cfg.key;
-  if (proxy && usageToday() >= dailyLimit()){
+  if (proxy && !ensureUse(() => callAI(r), '分享给好友或群聊，即可获得 1 次解读。')){
     renderLocal(r);
-    $('#aiHint').textContent = '今日次数已用完 · 本地卦辞模式';
-    openPay('A');
+    $('#aiHint').textContent = '次数已用完 · 分享后可继续解读（本地卦辞模式）';
     return;
   }
   box.innerHTML = '<div class="thinking">正在推演 <span>·</span><span>·</span><span>·</span></div>';
@@ -1988,8 +2000,7 @@ async function callAI(r){
         }, 28);
       });
       box.innerHTML = renderMD(acc);
-      if (proxy) bumpUsage();
-      $('#aiHint').textContent = '解读完成';
+      $('#aiHint').textContent = remainText('解读完成');
       // 保存对话历史，显示多轮对话区域
       currentResult = r;
       chatHistory = [
@@ -2026,13 +2037,13 @@ async function callAI(r){
       }
     }
     if (!acc.trim()){
+      if (proxy) window.ShareGate && window.ShareGate.refund();
       box.innerHTML = '<p>接口没有返回内容，请检查模型名或额度。</p>';
       renderLocalNote();
       return;
     }
     box.innerHTML = renderMD(acc);
-    if (proxy) bumpUsage();
-    $('#aiHint').textContent = isVip() ? '解读完成 · 会员不限次数' : '解读完成 · 今日剩余 ' + remainToday() + ' 次';
+    $('#aiHint').textContent = remainText('解读完成');
     // 保存对话历史，显示多轮对话区域
     currentResult = r;
     chatHistory = [
@@ -2042,6 +2053,7 @@ async function callAI(r){
     ];
     showChatArea();
   }catch(err){
+    if (proxy) window.ShareGate && window.ShareGate.refund();
     if (err.name === 'AbortError'){
       if (!acc) { box.innerHTML = '<p>请求超时或被中断。</p>'; renderLocalNote(); }
       return;
@@ -2070,13 +2082,9 @@ async function sendFollowUp(){
   const input = $('#chatInput');
   const q = input.value.trim();
   if (!q || followUpBusy || !chatHistory.length) return;
-  if (!getEnt().chat){ openPay('C'); return; }
-
   const cfg = getCfg();
   const proxy = /^\/api/.test(cfg.base) || !cfg.key;
-  if (proxy && usageToday() >= dailyLimit()){
-    appendChatMsg('ai', '今日次数已用完，明天再来，也可以解锁更多次数。');
-    openPay('A');
+  if (proxy && !ensureUse(sendFollowUp, '分享给好友或群聊，即可继续追问。')){
     return;
   }
 
@@ -2143,8 +2151,8 @@ async function sendFollowUp(){
       }, 24);
     });
     body.innerHTML = renderMD(text);
-    if (proxy) bumpUsage();
   }catch(err){
+    if (proxy) window.ShareGate && window.ShareGate.refund();
     typing.remove();
     const msg = err.name === 'AbortError' ? '请求超时，请重试' : String(err.message || err);
     appendChatMsg('ai', `出错了：${msg}`);
@@ -2462,11 +2470,6 @@ async function callTarotAI(){
 
 async function doDraw(){
   if (tarotState.busy) return;
-  if (tarotState.spread === 'celtic' && !isVip()){
-    toast('凯尔特十字为会员牌阵');
-    openPay('A', '凯尔特十字为会员牌阵');
-    return;
-  }
   const count = spreadCount(tarotState.spread);
   const btn = $('#doDraw');
   tarotState.busy = true;
@@ -2537,7 +2540,7 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
-const XUAN_VER = '9';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '10';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
   const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
@@ -3218,10 +3221,9 @@ async function callGzAI(){
     return;
   }
   const proxy = /^\/api/.test(cfg.base) || !cfg.key;
-  if (proxy && usageToday() >= dailyLimit()){
-    box.innerHTML = '<p class="hint">今日次数已用完，明天再来，或解锁会员不限次数。</p>';
-    $('#gzAiHint').textContent = '今日次数已用完 · 明天再来';
-    openPay('A');
+  if (proxy && !ensureUse(() => callGzAI(), '分享给好友或群聊，即可获得 1 次解卦。')){
+    box.innerHTML = '<p class="hint">次数已用完，分享给好友或群聊后可继续解卦。</p>';
+    $('#gzAiHint').textContent = '次数已用完 · 分享可继续';
     return;
   }
   box.innerHTML = '<div class="thinking">正在解卦 <span>·</span><span>·</span><span>·</span></div>';
@@ -3287,14 +3289,15 @@ async function callGzAI(){
         }
       }
       if (!acc.trim()){
+        if (proxy) window.ShareGate && window.ShareGate.refund();
         box.innerHTML = '<p>接口没有返回内容，请检查模型名或额度。</p>';
         return;
       }
       box.innerHTML = renderMD(acc);
     }
-    if (proxy) bumpUsage();
-    $('#gzAiHint').textContent = isVip() ? '解卦完成 · 会员不限次数' : '解卦完成 · 今日剩余 ' + remainToday() + ' 次';
+    $('#gzAiHint').textContent = remainText('解卦完成');
   }catch(err){
+    if (proxy) window.ShareGate && window.ShareGate.refund();
     if (err.name === 'AbortError'){
       if (!acc) box.innerHTML = '<p>请求超时或被中断。</p>';
       return;
@@ -3443,11 +3446,6 @@ function init(){
     const el = e.target.closest('.method');
     if (!el) return;
     const s = el.dataset.s;
-    if (s === 'celtic' && !isVip()){
-      toast('凯尔特十字为会员牌阵');
-      openPay('A', '凯尔特十字为会员牌阵');
-      return;
-    }
     $$('#tSpreads .method').forEach(m => m.classList.toggle('on', m === el));
     tarotState.spread = s;
     tarotBacks(spreadCount(s));
