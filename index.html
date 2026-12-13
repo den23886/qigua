@@ -426,7 +426,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=14" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=15" />
 </head>
 <body>
 <div class="app">
@@ -905,7 +905,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/js/share-gate.js?v=14"></script>
+<script src="assets/js/share-gate.js?v=15"></script>
 <script>
 /* ================= 基础数据 ================= */
 const T = {
@@ -2560,7 +2560,6 @@ const XUAN_BASE_SCRIPTS = [
   'assets/js/ent.js',
   'assets/js/ai.js',
   'assets/js/vip-gate.js',
-  'assets/vendor/html2canvas.min.js',
   'assets/js/share.js'
 ];
 const XUAN_EXTRA_SCRIPTS = {
@@ -2586,7 +2585,7 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
-const XUAN_VER = '14';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '15';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 /* 单个脚本加载：带超时兜底。网络卡住时不会永远停在“正在载入” */
 const XUAN_SCRIPT_TIMEOUT = 15000;
 function xLoadScript(src){

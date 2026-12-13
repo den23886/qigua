@@ -1,4 +1,4 @@
-const CACHE = 'qigua-v14';
+const CACHE = 'qigua-v15';
 const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

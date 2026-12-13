@@ -30,14 +30,23 @@
     mask.querySelector('#shareClose').addEventListener('click', () => mask.remove());
   }
 
+  /* 长图组件按需加载：它体积大，没用到时不拖慢模块挂载 */
+  function ensureHtml2Canvas() {
+    if (global.html2canvas) return Promise.resolve(global.html2canvas);
+    if (typeof global.xLoadList !== 'function') {
+      return Promise.reject(new Error('长图组件未加载，请刷新页面后重试'));
+    }
+    toast('正在加载长图组件…');
+    return global.xLoadList(['assets/vendor/html2canvas.min.js']).then(() => {
+      if (!global.html2canvas) throw new Error('长图组件未就绪，请刷新后重试');
+      return global.html2canvas;
+    });
+  }
+
   function capture(element, opts) {
     const o = opts || {};
-    if (!global.html2canvas) {
-      toast('长图组件未加载，请刷新重试');
-      return Promise.reject(new Error('html2canvas missing'));
-    }
     toast('正在生成长图…');
-    return document.fonts.ready.then(() => global.html2canvas(element, {
+    return ensureHtml2Canvas().then(() => document.fonts.ready).then(() => global.html2canvas(element, {
       scale: o.scale || 2,
       backgroundColor: o.background || '#0d1015',
       useCORS: true,
