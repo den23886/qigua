@@ -124,9 +124,11 @@
   }
   /* ---------- 结果 ---------- */
   .hidden{display:none!important}
-  .gua-head{display:flex;gap:16px;align-items:center;margin-bottom:12px}
-  .gua-figs{display:flex;align-items:center;gap:6px;flex:none}
-  .fig-arrow{color:var(--gold);font-size:13px;opacity:.85}
+  .gua-head{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .gua-figs{display:flex;align-items:flex-end;gap:6px;flex:none}
+  .fig-unit{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .fig-cap{font-size:11px;color:var(--dim);letter-spacing:.12em}
+  .fig-arrow{color:var(--gold);font-size:13px;opacity:.85;padding-bottom:14px}
   .gua-svg{flex:0 0 auto}
   .gua-title{font-family:"Songti SC","STSong",serif;font-size:22px;color:var(--gold-2);letter-spacing:.1em;line-height:1.3}
   .gua-sub{font-size:12px;color:var(--dim);margin-top:4px;letter-spacing:.06em}
@@ -138,6 +140,8 @@
   .cast-steps .cs-title{font-family:inherit;font-size:13px;color:var(--gold);margin-bottom:8px;letter-spacing:1px}
   .ci-text{margin-top:10px;font-size:16px;line-height:1.95;color:var(--text);letter-spacing:.5px}
   .ci-changed{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;line-height:1.8;color:var(--dim)}
+  .ci-mutual{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;line-height:1.8;color:var(--dim)}
+  .ci-mutual b{color:var(--gold-2)}
   .yao{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:5px 0;color:#b9bfc9}
   .yao .no{width:34px;color:var(--dim);font-size:11px;letter-spacing:.04em}
   .yao .bar{position:relative;width:64px;height:7px;display:flex;gap:5px;flex:0 0 auto}
@@ -422,7 +426,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=10" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=11" />
 </head>
 <body>
 <div class="app">
@@ -528,9 +532,11 @@
     <div class="card">
       <div class="gua-head">
         <div class="gua-figs">
-          <div id="guaSvg"></div>
-          <div class="fig-arrow" id="guaArrow">→</div>
-          <div id="guaSvgChanged"></div>
+          <div class="fig-unit"><div id="guaSvg"></div><span class="fig-cap">本卦</span></div>
+          <div class="fig-arrow" id="guaArrow1">→</div>
+          <div class="fig-unit"><div id="guaSvgMutual"></div><span class="fig-cap">互卦</span></div>
+          <div class="fig-arrow" id="guaArrow2">→</div>
+          <div class="fig-unit"><div id="guaSvgChanged"></div><span class="fig-cap">变卦</span></div>
         </div>
         <div style="min-width:0">
           <div class="gua-title" id="guaName"></div>
@@ -547,6 +553,7 @@
       <p class="hint" id="ciFrom"></p>
       <div class="ci-text" id="ciText"></div>
       <div class="ci-changed" id="ciChanged"></div>
+      <div class="ci-mutual" id="ciMutual"></div>
     </div>
 
     <div class="card">
@@ -897,7 +904,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/js/share-gate.js?v=10"></script>
+<script src="assets/js/share-gate.js?v=11"></script>
 <script>
 /* ================= 基础数据 ================= */
 const T = {
@@ -1149,12 +1156,21 @@ function buildGua(lowerName, upperName, dong, method, extra){
     const cn = GUA[cLow + cUp];
     if (cn !== name) changed = { name:cn, lower:cLow, upper:cUp, lines: changedBits };
   }
+  /* 互卦：下互取本卦二、三、四爻，上互取三、四、五爻，主事物发展的中间过程与潜在趋势 */
+  const muLow = bitsToTrigram([lines[1], lines[2], lines[3]]);
+  const muUp  = bitsToTrigram([lines[2], lines[3], lines[4]]);
+  const muName = GUA[muLow + muUp];
+  const mutual = (muName && muName !== name) ? {
+    name: muName, lower: muLow, upper: muUp,
+    lines: [lines[1], lines[2], lines[3], lines[2], lines[3], lines[4]],
+    ci: CI[muName] || '', brief: BRIEF[muName] || ''
+  } : null;
   return {
     q: S.q, method,
     lower: lowerName, upper: upperName,
     name, brief: BRIEF[name] || '',
     ci: CI[name] || '', changedCi: changed ? (CI[changed.name] || '') : '',
-    lines, dongs, changed,
+    lines, dongs, changed, mutual,
     tiYong: dongs.length === 1 ? tiYongText(lowerName, upperName, dongs[0]) : '',
     extra
   };
@@ -1199,19 +1215,28 @@ function renderResult(r){
   S.result = r;
   const upper = T[r.upper], lower = T[r.lower];
   $('#guaSvg').innerHTML = guaSvg(r.lines, r.dongs);
-  const gc = $('#guaSvgChanged'), ga = $('#guaArrow');
+  const gm = $('#guaSvgMutual'), ga1 = $('#guaArrow1'), gc = $('#guaSvgChanged'), ga2 = $('#guaArrow2');
+  if (r.mutual){
+    gm.innerHTML = guaSvg(r.mutual.lines, []);
+    gm.parentElement.style.display = '';
+    ga1.style.display = '';
+  } else {
+    gm.parentElement.style.display = 'none';
+    ga1.style.display = 'none';
+  }
   if (r.changed && r.changed.lines){
     gc.innerHTML = guaSvg(r.changed.lines, []);
-    gc.style.display = '';
-    ga.style.display = '';
+    gc.parentElement.style.display = '';
+    ga2.style.display = '';
   } else {
-    gc.style.display = 'none';
-    ga.style.display = 'none';
+    gc.parentElement.style.display = 'none';
+    ga2.style.display = 'none';
   }
   $('#guaName').textContent = r.name;
   $('#guaSub').textContent = `${upper.s} 上${upper.e}${upper.w} · ${lower.s} 下${lower.e}${lower.w}`;
   const tags = [`<span class="tag">${METHOD_LABEL[r.method]}</span>`];
   if (r.dongs.length) tags.push(`<span class="tag">动爻 ${r.dongs.join('、')}</span>`);
+  if (r.mutual) tags.push(`<span class="tag">互卦 ${r.mutual.name}</span>`);
   if (r.changed) tags.push(`<span class="tag b">变卦 ${r.changed.name}</span>`);
   $('#guaMeta').innerHTML = tags.join('');
 
@@ -1224,6 +1249,13 @@ function renderResult(r){
     cc.textContent = `变卦 ${r.changed.name}：${r.changedCi}`;
   } else {
     cc.style.display = 'none';
+  }
+  const cm = $('#ciMutual');
+  if (r.mutual){
+    cm.style.display = '';
+    cm.innerHTML = `<b>互卦 ${r.mutual.name}</b>（上${T[r.mutual.upper].e} 下${T[r.mutual.lower].e}，取本卦二三四爻为下互、三四五爻为上互，主事物发展的中间过程与潜在趋势）${r.mutual.ci ? '：' + r.mutual.ci : ''}`;
+  } else {
+    cm.style.display = 'none';
   }
 
   const YAO_NAME = ['初','二','三','四','五','上'];
@@ -1642,6 +1674,7 @@ function buildPrompt(r){
     ? (r.dongs.length === 1 ? `动爻：第 ${r.dongs[0]} 爻（自下而上数，第${r.dongs[0]}爻变动）` : `动爻：第 ${r.dongs.join('、')} 爻同动`)
     : '无动爻（静卦）';
   const chTxt = r.changed ? `变卦：${r.changed.name}（上${T[r.changed.upper].e} 下${T[r.changed.lower].e}）` : '变卦：无';
+  const muTxt = r.mutual ? `互卦：${r.mutual.name}（上${T[r.mutual.upper].e} 下${T[r.mutual.lower].e}，主中间过程与潜在趋势）` : '';
   return `你是一位精通《易经》的解卦先生，同时又非常接地气，能用最普通的大白话把卦讲透。
 
 【问卦人的问题】
@@ -1652,6 +1685,7 @@ ${r.q || '（未明确写出问题，请围绕他当下的处境给建议）'}
 本卦：${r.name}（上卦 ${r.upper}${up.e}属${up.w}，下卦 ${r.lower}${low.e}属${low.w}）
 ${dongTxt}
 ${chTxt}
+${muTxt}
 ${r.tiYong ? '体用：' + r.tiYong : ''}
 ${r.extra ? '取数细节：' + r.extra : ''}
 
@@ -1719,6 +1753,7 @@ function renderLocal(r){
     <div class="sec">卦象在说什么</div>
     <p>上卦为 ${r.upper}${T[r.upper].e}，下卦为 ${r.lower}${T[r.lower].e}。${r.brief}</p>
     ${r.tiYong ? `<p>体用上看：${r.tiYong}。</p>` : ''}
+    ${r.mutual ? `<p>互卦为 <strong>${r.mutual.name}</strong>，反映这件事发展到中段的样子和潜在趋势，可作参考。</p>` : ''}
     ${dongLines}
     <div class="sec">三条建议</div>
     <p>1. 先把最容易掌控的那一步做扎实，别一上来就摊大摊子。</p>
@@ -2540,7 +2575,7 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
-const XUAN_VER = '10';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '11';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
   const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
