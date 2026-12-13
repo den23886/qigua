@@ -426,7 +426,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=13" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=14" />
 </head>
 <body>
 <div class="app">
@@ -905,7 +905,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/js/share-gate.js?v=13"></script>
+<script src="assets/js/share-gate.js?v=14"></script>
 <script>
 /* ================= 基础数据 ================= */
 const T = {
@@ -2586,21 +2586,47 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
-const XUAN_VER = '13';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '14';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+/* 单个脚本加载：带超时兜底。网络卡住时不会永远停在“正在载入” */
+const XUAN_SCRIPT_TIMEOUT = 15000;
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
   const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
   _xScripts[src] = new Promise((resolve, reject) => {
     const s = document.createElement('script');
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      delete _xScripts[src];            // 允许之后重试
+      try { s.remove(); } catch (e) {}
+      reject(new Error('资源加载超时：' + src));
+    }, XUAN_SCRIPT_TIMEOUT);
     s.src = url;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('资源加载失败：' + src));
+    s.onload = () => {
+      if (done) return;
+      done = true; clearTimeout(timer); resolve();
+    };
+    s.onerror = () => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      delete _xScripts[src];
+      reject(new Error('资源加载失败：' + src));
+    };
     document.head.appendChild(s);
   });
   return _xScripts[src];
 }
+/* 依次加载；任一失败则整体重试一次，仍失败才抛出 */
 async function xLoadList(list){
-  for (const src of list) await xLoadScript(src);
+  try {
+    for (const src of list) await xLoadScript(src);
+    return;
+  } catch (e) {
+    console.warn('[xuan] 脚本加载失败，1 秒后重试：', e.message);
+    await new Promise(r => setTimeout(r, 1000));
+    for (const src of list) await xLoadScript(src);
+  }
 }
 /* 加载失败后重试（清掉失败缓存） */
 function xReloadScript(src){
@@ -2636,7 +2662,15 @@ async function mountXuan(mode){
     if (!window.XJG) await xLoadList(XUAN_BASE_SCRIPTS);
     await xLoadList(XUAN_EXTRA_SCRIPTS[mode] || []);
   } catch (e) {
-    if (token === xuanToken) host.innerHTML = '<div class="xuan-err">' + e.message + '<br>请检查网络后重试</div>';
+    if (token === xuanToken) {
+      xuanCurrent = null;              // 允许再次点击切换时重新挂载
+      host.innerHTML = '<div class="xuan-err">' + e.message +
+        '<br>网络不稳定，请重试' +
+        '<div class="row" style="justify-content:center;margin-top:12px">' +
+        '<button class="btn ghost sm" id="xuanRetryBtn">重 试</button></div></div>';
+      const rb = host.querySelector('#xuanRetryBtn');
+      if (rb) rb.onclick = () => mountXuan(mode);
+    }
     return;
   }
   if (token !== xuanToken) return;   // 加载期间已切走
