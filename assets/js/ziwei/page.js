@@ -33,7 +33,10 @@
     const timeIndex = Number($('#timeIndex').value);
     const gender = segVal($('#genderSeg')) || '男';
     let year = Number($('#yearInput').value) || new Date().getFullYear();
-    if (year < 1900 || year > 2100) year = new Date().getFullYear();
+    if (year < 1900 || year > 2100) {
+      year = new Date().getFullYear();
+      toast('关注年份需在 1900-2100 之间，已按 ' + year + ' 年排盘');
+    }
     store.set('ziwei_input', { date, time: String(timeIndex), gender, year });
     return { date, timeIndex, gender, year };
   }
@@ -177,11 +180,30 @@
       .catch(() => { toast('排盘组件下载失败，请检查网络后刷新'); });
   }
 
+  /* 还原上次的命盘：优先用内存里的盘，其次用已保存的出生信息重排一次 */
+  function restore() {
+    try {
+      if (!state.chart) {
+        const saved = store.get('ziwei_input', null);
+        if (!saved || !saved.date || !window.iztro || !window.iztro.astro) return;
+        state.chart = window.iztro.astro.bySolar(saved.date, Number(saved.time) || 0, saved.gender || '男', true, 'zh-CN');
+        state.year = Number(saved.year) || new Date().getFullYear();
+        state.mode = 'origin';
+      }
+      renderChart();
+      renderPeriod();
+      $('#result').classList.remove('hidden');
+    } catch (e) {
+      console.error('[ziwei] restore failed', e);
+    }
+  }
+
   function boot() {
     initForm();
     $('#calcBtn').addEventListener('click', calc);
     $('#aiBtn').addEventListener('click', runAI);
     $('#shareBtn').addEventListener('click', share);
+    restore();
   }
 
   window.XJG.pages = window.XJG.pages || {};

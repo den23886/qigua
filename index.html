@@ -422,7 +422,7 @@
   .gz-card.dim .gz-card-inner{transition:transform .5s,opacity .5s}
   @keyframes gzDeal{from{opacity:0;transform:translateY(-18px) rotateY(70deg)}to{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="assets/css/xuan.css?v=7" />
+<link rel="stylesheet" href="assets/css/xuan.css?v=9" />
 </head>
 <body>
 <div class="app">
@@ -2537,7 +2537,7 @@ const XUAN_EXTRA_SCRIPTS = {
 };
 
 const _xScripts = {};
-const XUAN_VER = '7';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
+const XUAN_VER = '9';   // 改动模块脚本后递增，强制浏览器/CDN 取新文件
 function xLoadScript(src){
   if (_xScripts[src]) return _xScripts[src];
   const url = src.indexOf('?') < 0 ? (src + '?v=' + XUAN_VER) : src;
@@ -3893,6 +3893,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         <span><i>身</i> 身宫</span>
         <span><i>大限</i> 蓝框</span>
         <span><i>流年</i> 绿框</span>
+        <span><i>大限+流年</i> 金框</span>
       </div>
     </div>
 

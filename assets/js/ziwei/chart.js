@@ -10,7 +10,14 @@
   };
   const MU_CLASS = { '禄': '', '权': 'quan', '科': 'ke', '忌': 'ji' };
 
-  const MINOR_LIMIT = 6;
+  const MINOR_LIMIT = 10;
+  /* 关键小星优先落位：禄马、四煞、空劫、六吉，其余杂曜靠后 */
+  const MINOR_FIRST = ['禄存', '天马', '擎羊', '陀罗', '火星', '铃星', '地空', '地劫',
+                       '左辅', '右弼', '文昌', '文曲', '天魁', '天钺'];
+  function orderMinor(list) {
+    const rank = s => { const i = MINOR_FIRST.indexOf(s.name); return i < 0 ? 99 : i; };
+    return list.slice().sort((a, b) => rank(a) - rank(b));
+  }
 
   function starHTML(s, isMain) {
     const mu = s.mutagen
@@ -22,12 +29,15 @@
 
   function palaceHTML(p, idx, hi) {
     const major = (p.majorStars || []).map(s => starHTML(s, true)).join('');
-    const minor = (p.minorStars || []).slice(0, MINOR_LIMIT).map(s => starHTML(s, false)).join('');
+    const minor = orderMinor(p.minorStars || []).slice(0, MINOR_LIMIT).map(s => starHTML(s, false)).join('');
     const range = p.decadal && p.decadal.range ? p.decadal.range : null;
     const badge = p.isBodyPalace ? '<span class="zw-badge">身</span>' : '';
     let cls = 'zw-cell ' + (BR_CLASS[p.earthlyBranch] || '');
-    if (hi && hi.decadal === idx) cls += ' is-da';
-    if (hi && hi.yearly === idx) cls += ' is-year';
+    if (hi && hi.decadal === idx && hi.yearly === idx) cls += ' is-da-year';
+    else {
+      if (hi && hi.decadal === idx) cls += ' is-da';
+      if (hi && hi.yearly === idx) cls += ' is-year';
+    }
     return '<div class="' + cls + '">' +
       '<div class="ph"><b>' + esc(p.name) + '</b><em>' + esc(p.heavenlyStem + p.earthlyBranch) + '</em></div>' +
       '<div class="zw-stars">' + major + '</div>' +
